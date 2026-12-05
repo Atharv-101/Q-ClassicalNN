@@ -12,6 +12,8 @@ data/
 # Model checkpoints
 models/*.pt
 models/*.pth
+results/quantum_digits/*.pt
+!results/quantum_digits/quantum.pt
 
 # macOS
 .DS_Store

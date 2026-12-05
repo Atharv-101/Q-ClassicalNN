@@ -1,0 +1,38 @@
+\thispagestyle{empty}
+   %\thisfancyput(3.25in,-4.5in){%
+   %\setlength{\unitlength}{1in}\fancyoval(7,9.5)}
+   \begin{center}
+   \Huge \bfseries \textcolor{black} {A}\\[.2cm]
+   \Huge \bfseries \textcolor{black} {Project Stage I report on}\\[.2cm]
+%	\Huge \bfseries \textcolor{black} {Project Stage-I (Part-I)}\\[.2cm]
+%	\Huge \bfseries \textcolor{black} {on}\\[.2cm]
+% Change in following Line - Name of Project Title    
+% ---------------------------------------------------------------------  
+   \huge \bfseries \textcolor{purple} {``Project Title''}\\[1.1cm]
+% --------------------------------------------------------------------- 
+   \large \bfseries \textcolor{black} {Submitted By:}\\[.2cm]
+% Change in following Line - Name of Project Group members     
+% ----------------------------------------------------------------- 
+  
+   \Large \bfseries \textcolor{blue} {Student Name 1 [Exam Seat No.]}\\
+   \Large \bfseries \textcolor{blue} {Student Name 2 [Exam Seat No.]}\\
+   \Large \bfseries \textcolor{blue} {Student Name 3 [Exam Seat No.]}\\
+   \Large \bfseries \textcolor{blue} {Student Name 4 [Exam Seat No.]}\\[.2cm]
+%-----------------------------------------------------------------   
+   \Large \bfseries \textcolor{black} {B.E. [Computer Engineering]}\\[.2cm]
+   \huge \bfseries \textcolor{purple} {2017-18}\\[0.3cm]
+  \large \bfseries \textcolor{black} {Guided By:}\\[.2cm]
+   
+% Change in following Line - Name of Project Guide  
+% ---------------------------------------------------------------------     
+   \Large \bfseries \textcolor{purple} {Prof. M. T. Dhande}\\[0.5cm]
+% --------------------------------------------------------------------- 
+   \includegraphics[scale=1.5]{Title/111.jpg}\\[0.2cm]
+   \large \bfseries \textcolor{black} {Department of Computer Engineering}\\[0.2cm]
+   \Large \bfseries \textcolor{cyan} {Shatabdi Institute of Engineering and Research,}\\[0.1cm]
+   \Large \bfseries \textcolor{cyan} {Agaskhind, Nashik-422502}\\[0.1cm]
+%
+%----------------------------------------------------------------      
+   \includegraphics[scale=0.7]{Title/222.jpg}\\[0.2cm]
+   \Large \bfseries \textcolor{black} {Savitribai Phule Pune University}\\[0.1cm]
+\end{center}

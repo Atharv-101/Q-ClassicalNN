@@ -1,0 +1,3 @@
+Metric,Q-ClassicalNN,Classical NN
+Test Accuracy (%),100.0,100.0
+Inference Time (seconds),0.1945021152496338,0.020272016525268555

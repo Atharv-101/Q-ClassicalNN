@@ -1,0 +1,11 @@
+\thispagestyle{empty}
+\begin{flushright}
+\textit{\Large \textcolor{black} Abstract}\
+\rule{6in}{.1pt}\\[0.5cm]
+\end{flushright}
+\justifying
+\begin{spacing}{1.5}
+\hspace{4 mm}This project tests whether a simulated quantum circuit can serve as an intermediate layer in an image classifier. Q-ClassicalNN first reduces an image to a small set of features using a classical neural network. Those features determine the quantum input state. A trainable circuit transforms the state, and a classical classifier makes its prediction from the resulting measurements. The implementation uses Python, PyTorch, and PennyLane. On a 1,000-image test subset of binary MNIST, the model achieved 100\% accuracy in one experiment. Its mean accuracy over repeated runs was approximately 99.93\%. These results establish feasibility for the selected task. Object recognition, medical imaging, and other settings remain candidate applications that need separate validation. A broader evaluation should also compare classical baselines and check how the circuit performs on physical hardware.
+
+  
+\end{spacing}

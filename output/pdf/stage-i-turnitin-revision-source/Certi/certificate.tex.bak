@@ -1,0 +1,35 @@
+\thispagestyle{empty}
+
+\begin{center}
+\includegraphics[scale=1.1]{Certi/111.jpg}\\[0.1cm]
+\normalsize \bfseries \textcolor{black} {Amruta Vaishnavi Education \& Welfare Trust's}\\[0.1cm]
+\LARGE \bfseries \textcolor{cyan} {Shatabdi Institute of Engineering and Research Agaskhind, Dist-Nashik}\\[.3cm]
+\includegraphics[scale=0.8]{Certi/cert.jpg}\\[0.1cm]
+\end{center}
+\begin{flushleft}
+\justifying
+\begin{spacing}{1.4}
+% ---------------------------------------------------------------------------------
+\begin{center}
+\textit{\large \textcolor{black} This is to certify that Project stage I report entitled\\
+\bfseries \textcolor{purple}{``Project Title''}\\
+\textbf{Full name (Surname first)}\hspace{1cm}\textbf{Full name (Surname first)}\\
+\textbf{Full name (Surname first)}\hspace{1cm}\textbf{Full name (Surname first)}}\\
+\end{center}
+\textsl{\large \textcolor{black} Is a record of bonafide work carried out by us, under our guidance, in partial fulfillment of the requirement for the award of Degree of Bachelor of Engineering (Computer) at Shatabdi Institute of Engineering \& Research, Agaskhind under the Savitribai Phule Pune University, Pune. }\\
+% ---------------------------------------------------------------------------------
+\end{spacing}
+\noindent
+Date:\hspace{.6cm}/\hspace{.6cm}/2017\\[0.3cm]
+%Place:\\[1.0 cm]
+...........................\hspace{8cm}..............................\\
+\textbf{Prof. M.T. Dhande}\hspace{6.5cm} \textbf{Prof. M.T. Dhande}\\[.1cm]
+\textbf{Project Guide}\hspace{7.5cm} \textbf{Project Coordinator}\\[.3cm]
+...........................\hspace{8cm}..............................\\
+\textbf{Prof. S.G.Chordiya}\hspace{6.5cm} \textbf{Prof. P. G. Vispute}\\[.1cm]
+\textbf{Head of Department}\hspace{7.7cm} \textbf{Principal}\\[0.6cm]
+\large \textbf{EXAMINATION}\\[.4cm]
+........................\hspace{8cm}..........................\\
+\textbf{Sign of External 1}\hspace{5.6cm} \textbf{Sign of External 2}
+\end{flushleft}
+% End of Certificate

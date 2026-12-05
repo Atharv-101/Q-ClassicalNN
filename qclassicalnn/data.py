@@ -4,11 +4,13 @@ from torchvision import datasets, transforms
 
 def get_data_loaders(
     data_dir="./data",
-    train_per_class=200,
-    test_per_class=50,
-    batch_size=16
+    train_per_class=1000,
+    test_per_class=500,
+    batch_size=16,
+    classes=(0, 1),
+    generator=None,
 ):
-    """Load MNIST and prepare balanced datasets for digits 0 and 1."""
+    """Load MNIST and prepare balanced subsets for the selected digits."""
 
     transform = transforms.ToTensor()
 
@@ -30,19 +32,11 @@ def get_data_loaders(
 
     # Select the requested number of examples from each class
     def select_indices(labels, per_class):
-        labels = labels.tolist()
-
-        zeros = [
-            i for i, label in enumerate(labels)
-            if label == 0
-        ][:per_class]
-
-        ones = [
-            i for i, label in enumerate(labels)
-            if label == 1
-        ][:per_class]
-
-        return zeros + ones
+        return [
+            index
+            for label in classes
+            for index in (labels == label).nonzero(as_tuple=True)[0][:per_class].tolist()
+        ]
 
     train_indices = select_indices(
         train_dataset.targets,
@@ -69,7 +63,8 @@ def get_data_loaders(
     train_loader = DataLoader(
         train_subset,
         batch_size=batch_size,
-        shuffle=True
+        shuffle=True,
+        generator=generator,
     )
 
     test_loader = DataLoader(

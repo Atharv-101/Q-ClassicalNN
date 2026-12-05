@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare the eight-qubit reflection classifier and a classical CNN on MNIST.">
+  <title>Quantum vs. CNN | Q-ClassicalNN</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="stylesheet" href="/compare.css">
+  <script defer src="/compare.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <a href="/" class="wordmark"><span class="logo" aria-hidden="true">Q</span> Q-ClassicalNN</a>
+      <nav aria-label="Pages">
+        <a href="/">Digit lab</a>
+        <a href="/compare" aria-current="page">Quantum vs. CNN</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell matchup">
+    <section class="compare-intro">
+      <div>
+        <p class="eyebrow">MNIST MODEL COMPARISON</p>
+        <h1>Quantum vs. CNN<span>.</span></h1>
+        <p>Compare the eight-qubit reflection classifier with a two-layer classical convolutional network. Both see the same test images.</p>
+      </div>
+      <aside class="verdict" aria-live="polite">
+        <span class="micro">BENCHMARK OUTCOME</span>
+        <strong id="verdict">Loading comparison…</strong>
+        <p id="verdict-detail"></p>
+      </aside>
+    </section>
+    <p id="load-error" class="message" role="alert" hidden></p>
+    <div id="comparison-content" hidden>
+      <section class="result-grid" aria-label="Benchmark results">
+        <article class="result-card quantum">
+          <div class="panel-heading"><h2>Quantum reflection</h2><span class="panel-tag">SIMULATOR</span></div>
+          <dl class="quick-metrics" id="quantum-metrics"></dl>
+        </article>
+        <article class="result-card cnn">
+          <div class="panel-heading"><h2>Classical CNN</h2><span class="panel-tag">PYTORCH</span></div>
+          <dl class="quick-metrics" id="cnn-metrics"></dl>
+        </article>
+      </section>
+
+      <section class="section" aria-labelledby="live-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">LIVE PREDICTIONS</p><h2 id="live-title">One image, two models</h2></div>
+          <div class="sample-controls">
+            <label class="field" for="digit">True digit<select id="digit"></select></label>
+            <button id="advance" class="button secondary" type="button">Next sample</button>
+          </div>
+        </div>
+        <div class="live-board">
+          <div class="shared-sample">
+            <canvas id="sample-image" width="28" height="28" role="img" aria-label="Selected MNIST image"></canvas>
+            <div><span class="micro">TRUE LABEL</span><strong id="sample-label">—</strong></div>
+            <div><span class="micro">MNIST INDEX</span><strong id="sample-index">—</strong></div>
+          </div>
+          <div class="live-output">
+            <div class="prediction-pair" aria-live="polite">
+              <div class="quantum"><span class="micro">QUANTUM PREDICTION</span><strong id="quantum-guess">—</strong><span id="quantum-status"></span></div>
+              <div class="cnn"><span class="micro">CNN PREDICTION</span><strong id="cnn-guess">—</strong><span id="cnn-status"></span></div>
+            </div>
+            <div class="plot-title"><h3>Class probabilities</h3><div class="legend"><span class="quantum">Quantum</span><span class="cnn">CNN</span></div></div>
+            <div id="distribution" class="distribution"></div>
+            <p id="sample-error" class="message" role="alert" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="matrix-title">
+        <div class="section-heading"><div><h2 id="matrix-title">Where the models make mistakes</h2><p>Each row shows the true digit. Columns show predictions. Color intensity shows the percentage within a row.</p></div></div>
+        <div class="result-grid">
+          <article class="benchmark-card quantum"><h3>Quantum reflection</h3><div id="quantum-matrix"></div></article>
+          <article class="benchmark-card cnn"><h3>Classical CNN</h3><div id="cnn-matrix"></div></article>
+        </div>
+      </section>
+
+      <section class="section protocol" aria-labelledby="protocol-title">
+        <div class="section-heading"><div><h2 id="protocol-title">Benchmark protocol</h2><p id="protocol-split"></p></div></div>
+        <dl id="protocol-details"></dl>
+        <p>The quantum model runs as an exact statevector simulation on the CPU used for the CNN benchmark. The latency comparison measures these two software implementations.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="shell footer"><span>Q-ClassicalNN · Final-year AI &amp; Data Science project</span><span>Shared MNIST test split</span></footer>
+</body>
+</html>

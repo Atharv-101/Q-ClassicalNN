@@ -1,0 +1,140 @@
+\chapter{System Implementation}
+
+\section{Technical Specification}
+
+This specification identifies the host platform, simulation backend, development tools, and Python libraries used for the project.
+
+\subsection{Platform}
+
+The application runs on an ordinary workstation with a compatible Python environment. macOS, Windows, and Linux can be used when the listed dependencies are available.
+
+The current implementation executes quantum circuits using the PennyLane \texttt{default.qubit} simulator. Therefore, a physical quantum computer is not required.
+
+\subsection{Programming Language}
+
+Python provides the implementation environment for dataset processing, learning, circuit simulation, and performance reporting.
+
+The modular structure of Python supports the integration of classical machine learning operations with quantum circuit processing.
+
+\subsection{Framework}
+
+The implementation uses the following frameworks and libraries:
+
+\begin{enumerate}
+    \item \textbf{PyTorch:} Used to implement classical neural network components, manage tensors, calculate loss, and optimize trainable parameters.
+
+    \item \textbf{PennyLane:} Used to construct parameterized quantum circuits and integrate quantum operations into the classical machine learning workflow.
+
+    \item \textbf{PennyLane default.qubit:} Used as the local quantum simulator for executing quantum circuit operations.
+
+    \item \textbf{NumPy:} Used for numerical computation and data manipulation.
+
+    \item \textbf{Torchvision:} Used for dataset-related operations and image preprocessing where required by the implementation.
+\end{enumerate}
+
+These technologies provide the software foundation required to develop, train, and evaluate the hybrid quantum-classical model.
+
+\subsection{Development Tools}
+
+The following development tools support the implementation and maintenance of the project:
+
+\begin{enumerate}
+    \item \textbf{Code Editor or IDE:} Used to write, execute, debug, and maintain Python source files.
+
+    \item \textbf{Python Virtual Environment:} Used to isolate project dependencies and maintain a consistent development environment.
+
+    \item \textbf{Terminal:} Used to execute training and evaluation modules and inspect program output.
+
+    \item \textbf{Git:} Can be used for source code version control and tracking development changes.
+
+    \item \textbf{LaTeX or Overleaf:} Used to prepare and format the project documentation and final report.
+\end{enumerate}
+
+\subsection{Database}
+
+The program reads inputs from dataset files and stores learned parameters in checkpoint files. These operations do not require a dedicated database.
+
+A database could be considered later if the project needs centralized experiment tracking, account management, or storage for a larger collection of runs.
+
+\subsection{Other Tools Required}
+
+The following additional resources support the development and execution of the system:
+
+\begin{enumerate}
+    \item \textbf{Dataset:} The dataset used for the current experiment provides input samples for model training and evaluation.
+
+    \item \textbf{Model Storage:} Trained model files are stored locally so that model parameters can be reused without repeating the entire training process.
+
+    \item \textbf{Numerical and Evaluation Utilities:} Supporting Python libraries are used to calculate loss values, classification accuracy, and other evaluation metrics.
+
+    \item \textbf{Internet Connection:} Required when downloading datasets, installing software dependencies, or consulting technical documentation.
+\end{enumerate}
+
+
+\section{Software Development Life Cycle}
+
+Development proceeds in short iterations. The team implements and checks individual components before training the complete model and reviewing its results.
+
+The major stages are described below:
+
+\begin{enumerate}
+    \item \textbf{Requirement Analysis:} The project requirements are identified, including the integration of classical neural network components with quantum circuit processing.
+
+    \item \textbf{System Design:} The overall architecture is designed by dividing the system into classical feature extraction, quantum encoding, quantum processing, classification, and evaluation components.
+
+    \item \textbf{Implementation:} The system is developed using Python, PyTorch, and PennyLane. The classical neural network and parameterized quantum circuit are integrated into a unified model.
+
+    \item \textbf{Testing:} The individual components and complete model are tested to identify implementation errors and verify the expected processing workflow.
+
+    \item \textbf{Training and Evaluation:} The model is trained using the selected dataset and evaluated using appropriate classification metrics. Its performance is compared with a classical neural network baseline.
+
+    \item \textbf{Documentation:} The architecture, implementation details, experimental procedure, and results are documented in the project report.
+
+    \item \textbf{Future Enhancement:} Further development may investigate additional datasets, alternative circuit configurations, and execution on physical quantum computing hardware.
+\end{enumerate}
+
+
+\section{System Implementation Plan}
+
+The implementation follows the sequence below, from setting up the environment to evaluating and documenting the classifier.
+
+The implementation is divided into the following stages:
+
+\begin{enumerate}
+    \item \textbf{Environment Setup:} Install Python and the required libraries, including PyTorch, PennyLane, and NumPy.
+
+    \item \textbf{Data Preparation:} Load the selected dataset and prepare the input samples and labels for training and testing.
+
+    \item \textbf{Classical Component Development:} Implement the classical feature extraction component to transform the input data into a reduced feature representation.
+
+    \item \textbf{Quantum Circuit Development:} Construct the parameterized quantum circuit using angle embedding, rotation gates, and CNOT entanglement operations.
+
+    \item \textbf{Hybrid Model Integration:} Connect the classical feature extractor, quantum circuit, measurement operations, and classical classification layer.
+
+    \item \textbf{Model Training:} Train the hybrid architecture by optimizing the trainable parameters using a suitable loss function and optimizer.
+
+    \item \textbf{Testing and Evaluation:} Evaluate the trained model and compare its results with the classical neural network baseline.
+
+    \item \textbf{Result Analysis and Documentation:} Record the experimental results, analyze the model's limitations, and prepare the final project report.
+\end{enumerate}
+
+
+\subsection{Risk Management}
+
+The following risks can affect the reliability of the implementation or the interpretation of the experiment.
+
+\begin{enumerate}
+    \item \textbf{Dependency Compatibility:} Incompatible versions of Python libraries may cause execution errors. This risk can be reduced by maintaining a virtual environment and documenting the required dependencies.
+
+    \item \textbf{Dataset Loading Errors:} Network connectivity or certificate issues may interrupt dataset downloads. Using verified local dataset files and correctly configured certificate settings can help reduce this risk.
+
+    \item \textbf{High Computational Requirements:} Quantum circuit simulation may require increasing amounts of memory and execution time as the number of qubits grows. The current implementation uses a small circuit to keep the computational requirements manageable.
+
+    \item \textbf{Model Performance Variability:} Training results may vary because of random initialization, data selection, and optimization behavior. Multiple experimental runs and consistent evaluation procedures can help assess this variability.
+
+    \item \textbf{Limited Quantum Hardware Access:} The current implementation relies on a local simulator rather than a physical quantum computer. Consequently, simulator results may not reflect the noise and operational limitations of real quantum hardware.
+
+    \item \textbf{Lack of Demonstrated Quantum Advantage:} The hybrid model may not outperform a classical neural network. Comparative experiments using consistent datasets, metrics, and computational conditions are necessary to determine its relative effectiveness.
+
+    \item \textbf{Data and Model File Loss:} Accidental deletion or modification of datasets and trained models may interrupt experiments. Maintaining backups of important files and source code can reduce this risk.
+\end{enumerate}

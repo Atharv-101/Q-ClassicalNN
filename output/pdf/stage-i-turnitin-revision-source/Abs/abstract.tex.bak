@@ -1,0 +1,10 @@
+\thispagestyle{empty}
+\begin{flushright}
+\textit{\Large \textcolor{black} Abstract}\
+\rule{6in}{.1pt}\\[0.5cm]
+\end{flushright}
+\justifying
+\begin{spacing}{1.5}
+\hspace{4 mm}Write Your Abstract here.
+  
+\end{spacing}

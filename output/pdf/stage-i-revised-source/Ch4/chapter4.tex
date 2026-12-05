@@ -1,0 +1,90 @@
+\chapter{System Architecture}
+
+
+
+
+\section{Proposed System}
+
+The proposed system places a trainable quantum circuit between two classical components. The first component prepares a compact numerical representation of the image, and the last converts the circuit response into a classification score.
+
+A classical neural network learns the input features. The model encodes them into a quantum state and evaluates a parameterized circuit on PennyLane's \texttt{default.qubit} simulator. The measurements are passed to the classical output layer.
+
+This arrangement lets the project test circuit-based feature processing on a classification problem and compare the complete hybrid model with a conventional network.
+
+\section{System Architecture}
+
+The Q-ClassicalNN architecture consists of the following major components:
+
+\begin{enumerate}
+    \item \textbf{Input Layer:} Receives the input data and prepares it for processing.
+
+    \item \textbf{Classical Feature Extraction:} Processes the input data through classical neural network layers to extract relevant features and reduce the feature dimensionality.
+
+    \item \textbf{Quantum Feature Encoding:} Encodes the extracted classical features into quantum states using angle embedding.
+
+    \item \textbf{Parameterized Quantum Circuit:} Processes the encoded features using parameterized rotation gates and CNOT gates to introduce entanglement between qubits.
+
+    \item \textbf{Quantum Measurement:} Measures the quantum circuit using Pauli-Z expectation values to obtain numerical outputs.
+
+    \item \textbf{Classical Classification Layer:} Processes the measured quantum outputs and generates the predicted class.
+
+    \item \textbf{Model Evaluation:} Evaluates the model using classification metrics and compares the results with a classical neural network baseline.
+\end{enumerate}
+
+In this implementation, the quantum stage runs locally in simulation. A later version could evaluate the circuit on a physical processor.
+
+\section{System Working}
+
+The working process of Q-ClassicalNN is divided into the following steps:
+
+\begin{enumerate}
+    \item \textbf{Input Data:} The system receives the input dataset and prepares the data for model processing.
+
+    \item \textbf{Feature Extraction:} The classical neural network extracts relevant features and reduces the input dimensionality to four features.
+
+    \item \textbf{Quantum Encoding:} The four extracted features are encoded into four qubits using angle embedding techniques.
+
+    \item \textbf{Quantum Processing:} Parameterized rotation gates and CNOT gates process the encoded quantum information.
+
+    \item \textbf{Measurement:} The quantum circuit produces Pauli-Z expectation values that represent the measured quantum outputs.
+
+    \item \textbf{Prediction:} A classical linear layer processes the measured outputs to predict the corresponding class.
+
+    \item \textbf{Performance Evaluation:} The predictions are compared with the actual labels to calculate evaluation metrics and analyze the model's performance.
+\end{enumerate}
+
+\section{Modules}
+
+The proposed Q-ClassicalNN system is divided into several modules. Each module performs a specific function within the overall architecture.
+
+\subsection{Modular Breakdown Structure}
+
+The modular breakdown structure of Q-ClassicalNN consists of the following modules:
+
+\begin{enumerate}
+    \item Data Preparation Module
+    \item Classical Feature Extraction Module
+    \item Quantum Encoding and Processing Module
+    \item Classification and Training Module
+    \item Model Evaluation Module
+\end{enumerate}
+
+\subsection{Module 1: Data Preparation Module}
+
+The data preparation module loads and preprocesses the samples, separates the training and test sets, and sends the resulting inputs to the feature extractor.
+
+\subsection{Module 2: Classical Feature Extraction Module}
+
+The feature extractor converts each prepared sample into four numerical values. The encoding stage receives those values as circuit inputs.
+
+\subsection{Module 3: Quantum Encoding and Processing Module}
+
+This module maps the feature values to rotation angles. PennyLane’s \texttt{default.qubit} simulator evaluates the parameterized rotations and CNOT entanglers. Pauli-Z expectations are returned as the measured features.
+
+\subsection{Module 4: Classification and Training Module}
+
+The Classification and Training Module combines quantum circuit outputs with a classical linear classification layer to generate predictions. During training, the model parameters are optimized using a suitable loss function and optimization procedure. The objective is to minimize classification error and improve predictive performance.
+
+\subsection{Module 5: Model Evaluation Module}
+
+The Model Evaluation Module assesses the trained model using the testing dataset. It calculates classification metrics, including accuracy and other relevant measures, and compares the hybrid model with a classical neural network baseline. The results are used to analyze the model's performance, computational requirements, and limitations.

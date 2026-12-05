@@ -1,0 +1,80 @@
+\chapter{Expected Results}
+
+\section{Experiments Need to Conduct for Analysis}
+
+The proposed Q-ClassicalNN system combines classical neural network components with parameterized quantum circuits to perform classification tasks. Experiments are conducted to evaluate the model's classification performance, training behavior, computational efficiency, and consistency. The results are compared with a classical neural network baseline under similar experimental conditions.
+
+The following experiments are considered for analysis:
+
+\begin{enumerate}
+    \item \textbf{Classification Accuracy:} Evaluate the accuracy of Q-ClassicalNN on the selected test dataset.
+
+    \item \textbf{Training Performance:} Analyze the training loss and testing loss across multiple epochs to observe the learning behavior of the model.
+
+    \item \textbf{Comparative Analysis:} Compare Q-ClassicalNN with a classical neural network using the same dataset and evaluation conditions.
+
+    \item \textbf{Consistency Analysis:} Repeat the experiments with different random seeds to examine the variation in classification accuracy.
+
+    \item \textbf{Computational Efficiency:} Measure training and inference time to understand the computational requirements of the hybrid architecture.
+\end{enumerate}
+
+
+\subsection{Expected Output 1 (Theory + Graph)}
+
+The intended deliverable is a trained classifier in which a quantum circuit transforms features extracted by classical layers. A classical output layer turns the circuit measurements into a predicted digit.
+
+The trial uses four qubits. It encodes the extracted features, evaluates the parameterized gates, and computes Pauli-Z expectation values for the classification layer.
+
+One experiment trained on 2,000 samples and correctly classified all 1,000 test samples. The mean test accuracy across seeds 7, 21, and 42 was approximately 99.93\%.
+
+The scores show that the classifier works for the selected task. They do not show a reliable advantage over the classical model.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{project_images/confusion_matrix02.png}
+    \caption{Classification Accuracy of Q-ClassicalNN and Classical Neural Network}
+    \label{fig:expected_accuracy}
+\end{figure}
+
+The figure shows the confusion matrix for the selected evaluation. The table reports the mean test accuracy from the three runs.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Experimental Classification Accuracy}
+    \label{tab:expected_accuracy}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Model} & \textbf{Mean Test Accuracy} \\
+        \hline
+        Q-ClassicalNN & 99.93\% \\
+        \hline
+        Classical Neural Network & 99.87\% \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The averages apply to the chosen data subset, configurations, and evaluation conditions.
+
+
+\subsection{Analysis}
+
+The test runs confirm that the classical encoder, circuit, and output layer can be trained and evaluated as a single model.
+
+Across the repeated runs, mean accuracy was 99.93\% for the hybrid model and 99.87\% for the classical control. This small gap does not establish statistical significance or quantum advantage.
+
+The single timing comparison recorded approximately 0.210 seconds for the hybrid model and 0.022 seconds for the baseline. The difference describes that run. A reliable estimate would require repeated timings under the same conditions.
+
+Accuracy, loss, runtime, and variation across runs describe different aspects of the model. Tests with other datasets and tasks would show whether the outcome extends beyond this binary experiment.
+
+
+\section{Final Analysis}
+
+The prototype executes the complete path from image features to circuit measurements and then to a classical prediction.
+
+Both classifiers correctly labeled nearly all images in the selected binary experiment. Their scores were similar under the reported conditions.
+
+However, the current implementation relies on the PennyLane \texttt{default.qubit} simulator and has not been evaluated on physical quantum computing hardware. The model also requires additional testing on diverse datasets and more complex classification tasks.
+
+Furthermore, the higher inference time observed in the reported experiment indicates that quantum circuit simulation may introduce additional computational overhead. Therefore, high classification accuracy alone cannot be considered evidence of quantum advantage.
+
+In conclusion, Q-ClassicalNN provides a practical experimental framework for studying the integration of quantum computing techniques with classical neural networks. Future work should focus on broader experimental evaluation, computational optimization, and testing on physical quantum hardware where available.

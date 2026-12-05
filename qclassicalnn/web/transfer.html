@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CIFAR-10 Transfer Learning | Q-ClassicalNN</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="stylesheet" href="/compare.css">
+  <script defer src="/transfer.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <a href="/" class="wordmark"><span class="logo" aria-hidden="true">Q</span> Q-ClassicalNN</a>
+      <nav aria-label="Pages">
+        <a href="/">Digit lab</a><a href="/compare">Quantum vs. CNN</a>
+        <a href="/?dataset=cifar10" aria-current="page">CIFAR-10 transfer</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell matchup transfer-lab">
+    <nav class="lab-switch" aria-label="Lab dataset">
+      <a href="/">MNIST digits</a>
+      <a href="/?dataset=cifar10" aria-current="page">CIFAR-10 photos</a>
+    </nav>
+    <section class="compare-intro">
+      <div>
+        <p class="eyebrow">CIFAR-10 TRANSFER LEARNING</p>
+        <h1>Quantum image lab<span>.</span></h1>
+        <p>Explore CIFAR-10 test photos or upload your own image. The classifiers share the same frozen ResNet-18 features.</p>
+      </div>
+      <aside class="verdict">
+        <label class="field" for="task">Classification task<select id="task"></select></label>
+        <p id="task-detail"></p>
+      </aside>
+    </section>
+    <p id="load-error" role="alert" class="message" hidden></p>
+    <div id="content" hidden>
+      <section class="result-grid" id="transfer-benchmark" aria-label="Saved test benchmark">
+        <article class="result-card quantum">
+          <div class="panel-heading"><h2>Quantum classifier</h2><span class="panel-tag">SIMULATOR</span></div>
+          <dl class="quick-metrics" id="quantum-metrics"></dl>
+        </article>
+        <article class="result-card cnn">
+          <div class="panel-heading"><h2>Classical control</h2><span class="panel-tag">PYTORCH</span></div>
+          <dl class="quick-metrics" id="classical-metrics"></dl>
+        </article>
+        <article class="result-card wide" id="wide-card" hidden>
+          <div class="panel-heading"><h2>Wide quantum classifier</h2><span class="panel-tag">8 CIRCUIT PASSES</span></div>
+          <dl class="quick-metrics" id="wide-metrics"></dl>
+        </article>
+      </section>
+      <section class="section" aria-labelledby="sample-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">LIVE PREDICTIONS</p><h2 id="sample-title">Compare predictions on one photo</h2></div>
+          <div class="sample-controls">
+            <label class="field" for="label">True class<select id="label"></select></label>
+            <button id="next" type="button" class="button secondary">Next photo</button>
+            <label for="upload" class="button secondary upload-button">Upload photo</label>
+            <input id="upload" type="file" class="sr-only" accept="image/png,image/jpeg,image/webp">
+          </div>
+        </div>
+        <div class="live-board">
+          <div class="shared-sample">
+            <canvas id="image" width="32" height="32" role="img" aria-label="CIFAR-10 photograph"></canvas>
+            <div><span class="micro">TRUE CLASS</span><strong id="true-class">—</strong></div>
+            <div><span class="micro">TEST INDEX</span><strong id="image-index">—</strong></div>
+          </div>
+          <div class="live-output">
+            <div class="prediction-pair" id="transfer-predictions" aria-live="polite">
+              <div class="quantum"><span class="micro">QUANTUM</span><strong id="quantum-prediction">—</strong></div>
+              <div class="cnn"><span class="micro">CLASSICAL</span><strong id="classical-prediction">—</strong></div>
+              <div class="wide" id="wide-guess" hidden><span class="micro">WIDE QUANTUM</span><strong id="wide-prediction">—</strong></div>
+            </div>
+            <div class="plot-title"><h3>Class probabilities</h3><div class="legend"><span class="quantum">Quantum</span><span class="cnn">Classical</span><span class="wide" id="wide-legend" hidden>Wide quantum</span></div></div>
+            <div id="distribution" class="distribution"></div>
+            <p id="sample-error" role="alert" class="message" hidden></p>
+          </div>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="errors-title">
+        <div class="section-heading"><div><h2 id="errors-title">Confusion matrices</h2><p>Rows show true classes. Columns show predictions. Darker cells represent a larger share of each true class.</p></div></div>
+        <div id="transfer-matrices" class="result-grid"></div>
+      </section>
+      <section class="section protocol" aria-labelledby="method-title">
+        <div class="section-heading"><h2 id="method-title">How the model works</h2>
+          <button type="button" class="button secondary" id="export-circuit" disabled>Download circuits</button>
+        </div>
+        <p id="model-notes">ResNet-18 extracts 512 features. A trainable layer maps them to four values, which the circuit encodes using Hadamard and Y rotations. The circuit applies trainable rotations and CNOT gates, then a classical output layer converts four Pauli-Z expectations into class scores.</p>
+        <p id="wide-note" hidden></p>
+        <p><a href="https://doi.org/10.22331/q-2020-10-09-340">Mari et al. (2020), base paper</a></p>
+      </section>
+    </div>
+  </main>
+  <footer class="shell footer"><span>Q-ClassicalNN · Final-year AI &amp; Data Science project</span><span>Local PennyLane simulator</span></footer>
+</body>
+</html>

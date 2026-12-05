@@ -1,0 +1,31 @@
+\thispagestyle{empty}
+\begin{flushright}
+\textit{\Large \textcolor{black} Acknowledgement}\
+\rule{6in}{.1pt}\\[0.5cm]
+\end{flushright}
+\justifying
+\begin{spacing}{1.5}
+% Change following - write ur acknowledgement (sample is given u may use same.
+% ---------------------------------------------------------------------------------
+It is a privilege for us to have been associated with \textbf {\textcolor{purple} {Prof. M. T. Dhande}}, my guide, during this project work. I have been greatly benefited by his valuable suggestions and ideas. It is with great pleasure that I express our deep sense of gratitude for his valuable guidance, constant encouragement and patience throughout this work.\\
+
+	I express our gratitude to \textbf {\textcolor{purple} {Prof. S. G. Chordiya}}, Head,Department of Computer Engineering well as to \textbf {\textcolor{purple} {Prof M. T. Dhande [Project Co-ordinator]}} for his constant encouragement, co-operation, and support.\\
+	
+	I take this opportunity to thank all our classmates for their company during the course work and for useful discussion I had with them.\\
+	
+	I would be failing in our duties if I do not make a mention of our family members including our parents for providing moral support, without which this work would not have been completed.
+    
+% -----------------------------------------------------------------
+\begin{flushright}
+\begin{spacing}{1}
+\textbf{Student 1[Seat No.]}\\[.03cm]
+\textbf{Student 2[Seat No.]}\\[.03cm]
+\textbf{Student 3[Seat No.]}\\[.03cm]
+\textbf{Student 4[Seat No.]}\\[.03cm]
+\end{spacing}
+\end{flushright}
+\textbf{\textcolor{red} {Note:\\
+This is one type of format\\
+Each group must have separate own acknowledgement}}
+\end{spacing}
+

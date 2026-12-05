@@ -1,0 +1,66 @@
+\chapter{Introduction}
+\section{Problem Definition}
+
+The engineering problem is to build a \textbf{Hybrid Quantum-Classical Neural Network (Q-ClassicalNN)} that uses a quantum circuit as part of a conventional classification pipeline. A classical encoder reduces the input to features that can be represented on a small register. The circuit transforms the encoded state, and a conventional output layer assigns the class from its measurements. The project tests this arrangement against a classical neural network and examines its accuracy, computing demands, and practical limits. The architecture is intended to support later experiments beyond the initial dataset.
+
+
+\section{Objective}
+The project asks whether \textbf{Q-ClassicalNN} can use a trainable quantum circuit for feature processing while retaining conventional image preprocessing and classification.
+
+The objectives of the proposed system are:
+
+\begin{enumerate}
+    \item \textbf{Hybrid Architecture Development:} To design and develop a hybrid quantum-classical neural network that combines classical feature extraction, quantum processing, and classical classification.
+    \item \textbf{Quantum Circuit Integration:} To integrate parameterized quantum circuits, quantum feature encoding, and entanglement operations into the learning architecture.
+    \item \textbf{Feature Processing and Classification:} To utilize quantum circuit measurements as feature representations for downstream classification tasks.
+    \item \textbf{Flexible Application:} To design an adaptable architecture that can be extended to various machine learning applications, including image recognition, object classification, and medical image analysis.
+    \item \textbf{Performance Evaluation:} Score the classifier by counting correct predictions and reporting precision, recall, and F1 for the classes.
+    \item \textbf{Comparative Analysis:} To compare the performance and computational requirements of Q-ClassicalNN with conventional classical neural networks.
+    \item \textbf{Future Hardware Integration:} Assess whether the circuit could run on a physical processor, then consider harder classification tasks in a later experiment.
+\end{enumerate}
+
+\section{Project scope}
+The scope covers development and evaluation of the hybrid classifier. It includes learning a compact classical representation, running a parameterized quantum circuit on that representation, and using the measured output to assign a class.
+
+The project focuses on the following areas:
+
+\begin{enumerate}
+    \item \textbf{Hybrid Model Development:} Designing an architecture that combines classical neural network layers with quantum circuits for data processing and classification.
+    \item \textbf{Quantum Circuit Integration:} Implementing quantum feature encoding, parameterized quantum gates, and entanglement operations using a quantum computing simulator.
+    \item \textbf{Machine Learning Applications:} Developing an adaptable architecture with the potential to support applications such as image recognition, object classification, medical image analysis, and other classification tasks.
+    \item \textbf{Performance Evaluation:} Evaluating the model using appropriate performance metrics and comparing its results with a classical neural network baseline.
+    \item \textbf{Computational Analysis:} Examining the model’s accuracy, execution time, and computational limitations in comparison with classical approaches.
+    \item \textbf{Future Enhancement:} Exploring scalability, additional datasets, more complex machine learning tasks, and execution on physical quantum computing hardware.
+\end{enumerate}
+The experiment covers binary classification. Other datasets and applications, along with physical execution of the circuit, are subjects for later study.
+
+
+\section{Hypothesis}
+The working hypothesis is that a parameterized quantum circuit can transform the compact feature vector well enough to match a conventional classifier on the chosen task. The comparison will examine predictive accuracy, execution time, and the resources needed to extend the architecture.
+
+\section{Dependency}
+The development and execution of \textbf{Q-ClassicalNN} depend on the following software, libraries, and computational resources:
+
+\begin{enumerate}
+    \item \textbf{Python:} Hosts the scripts that construct, train, and evaluate the hybrid classifier.
+    \item \textbf{PyTorch:} Used for classical neural network components, feature extraction, and model training.
+    \item \textbf{PennyLane:} Used to construct, integrate, and execute parameterized quantum circuits within the machine learning model.
+    \item \textbf{Quantum Simulator:} The PennyLane \verb|default.qubit| simulator is used to simulate quantum circuit operations without requiring physical quantum hardware.
+    \item \textbf{NumPy:} Used for numerical computations and data processing.
+    \item \textbf{MNIST Dataset:} Used to evaluate the current implementation through binary classification of handwritten digits 0 and 1.
+
+\end{enumerate}
+
+\section{Strategy Plan to solve problem}
+
+Development proceeds from preparing the dataset to measuring the trained model against the classical baseline. The following steps specify where the classical and simulated quantum operations enter that workflow.
+
+\begin{enumerate}
+    \item \textbf{Data Preparation:} Prepare and preprocess the input dataset to make it suitable for model training and evaluation.
+    \item \textbf{Classical Feature Extraction:} Use classical neural network layers to extract relevant features and reduce the dimensionality of the input data.
+    \item \textbf{Quantum Processing:} Encode the extracted features into quantum states and process them using parameterized quantum gates and entanglement operations.
+    \item \textbf{Classification and Training:} Measure the quantum circuit outputs and pass the resulting features to a classical classification layer to generate predictions and optimize model parameters.
+    \item \textbf{Performance Evaluation:} Evaluate the model using appropriate performance metrics and compare its results with a classical neural network baseline to analyze its effectiveness and limitations.
+\end{enumerate}
+
+This sequence gives each component a specific implementation and evaluation role before the architecture is considered for broader use.

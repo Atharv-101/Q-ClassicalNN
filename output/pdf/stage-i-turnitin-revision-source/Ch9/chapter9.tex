@@ -1,0 +1,109 @@
+\chapter{Applications}
+
+\section{Advantages (Theory + Graph)}
+
+Q-ClassicalNN provides an environment for testing a parameterized quantum circuit within a conventional classification workflow. Its components can be adjusted separately when evaluating alternative designs.
+
+The major advantages of the proposed system are described below:
+
+\begin{enumerate}
+    \item \textbf{Hybrid Learning Architecture:} Combines classical feature extraction, quantum circuit processing, and classical classification within a unified framework.
+
+    \item \textbf{Quantum Feature Processing:} Uses quantum state encoding, parameterized quantum gates, and entanglement operations to process extracted features.
+
+    \item \textbf{Reduced Quantum Input Dimension:} Classical feature extraction reduces the input representation to four features before quantum encoding, allowing the current implementation to operate with four qubits.
+
+    \item \textbf{Flexible Architecture:} The modular design allows researchers to modify the classical feature extractor, quantum circuit, and classification layer for future experiments.
+
+    \item \textbf{Cost-Effective Experimentation:} The use of the PennyLane \texttt{default.qubit} simulator enables quantum circuit experiments without requiring access to physical quantum hardware.
+
+    \item \textbf{Comparative Evaluation:} The architecture supports performance comparison between hybrid quantum-classical and conventional classical neural networks.
+\end{enumerate}
+
+\subsection{Theoretical Advantages}
+
+Superposition and entanglement allow the circuit to transform encoded information in ways that can be tested against conventional layers. Its adjustable gates define the transformation from input features to measurements.
+
+In Q-ClassicalNN, the classical component extracts features, while the quantum circuit processes the reduced feature vector. Quantum measurements provide numerical outputs for the classical classification layer.
+
+However, these theoretical properties do not automatically guarantee improved classification accuracy, reduced computational cost, or quantum advantage. Such benefits must be established experimentally.
+
+\subsection{Comparative Accuracy Graph}
+
+Over three runs, the mean test accuracy was about 99.93\% for Q-ClassicalNN and 99.87\% for the classical baseline.
+
+The following graph compares the reported mean test accuracy of both models.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[
+        ybar,
+        bar width=25pt,
+        width=0.85\textwidth,
+        height=7cm,
+        ymin=99.5,
+        ymax=100,
+        ylabel={Mean Test Accuracy (\%)},
+        symbolic x coords={Q-ClassicalNN, Classical NN},
+        xtick=data,
+        x tick label style={font=\small},
+        nodes near coords,
+        nodes near coords style={font=\small},
+        enlarge x limits=0.35,
+        grid=major,
+        title={Comparison of Mean Test Accuracy}
+    ]
+    \addplot coordinates {
+        (Q-ClassicalNN,99.93)
+        (Classical NN,99.87)
+    };
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Comparison of Mean Test Accuracy for Q-ClassicalNN and the Classical Neural Network Baseline}
+    \label{fig:accuracy_comparison}
+\end{figure}
+
+The mean scores differ by 0.06 percentage points. This result alone does not establish either statistical significance or a computational advantage.
+
+\section{Limitation}
+
+Although Q-ClassicalNN demonstrates the feasibility of integrating classical neural networks with quantum circuit simulation, the current implementation has several limitations.
+
+\begin{enumerate}
+    \item \textbf{Simulator-Based Execution:} The current implementation uses the PennyLane \texttt{default.qubit} simulator rather than physical quantum computing hardware.
+
+    \item \textbf{Limited Experimental Scope:} The current experiments focus on a selected binary classification task. Performance on other datasets and applications remains to be evaluated.
+
+    \item \textbf{Simulation Complexity:} State-vector simulation can require memory and computational resources that grow exponentially with the number of qubits.
+
+    \item \textbf{Computational Overhead:} Quantum circuit simulation and the integration of classical and quantum components can increase execution time compared with a classical neural network.
+
+    \item \textbf{No Demonstrated Quantum Advantage:} The current experimental results do not establish that Q-ClassicalNN outperforms classical neural networks in a statistically significant or computationally meaningful way.
+
+    \item \textbf{Hardware Noise Not Evaluated:} The simulator-based implementation does not fully represent the noise, gate errors, and measurement limitations of physical quantum processors.
+
+    \item \textbf{Generalization Requires Further Testing:} Additional experiments are needed to determine whether the observed performance generalizes to different datasets, larger problems, and more complex classification tasks.
+\end{enumerate}
+
+\section{Applications}
+
+The Q-ClassicalNN architecture may be investigated in several machine learning application areas where feature extraction and classification are required. These are potential applications rather than validated uses of the current implementation.
+
+\begin{enumerate}
+    \item \textbf{Image Classification:} The architecture may be adapted to image classification tasks by combining classical image feature extraction with quantum circuit processing.
+
+    \item \textbf{Medical Image Analysis:} Future research may investigate the use of hybrid quantum-classical models for classifying medical images, subject to extensive validation and appropriate clinical evaluation.
+
+    \item \textbf{Object Recognition:} The architecture may be explored for object classification and visual pattern recognition using suitable datasets.
+
+    \item \textbf{Pattern Recognition:} The model may be adapted to investigate alternative feature representations for recognizing patterns in structured or numerical data.
+
+    \item \textbf{Anomaly Detection:} Future versions may investigate whether hybrid quantum-classical feature processing can support the identification of unusual patterns in datasets.
+
+    \item \textbf{Scientific Machine Learning:} The architecture may serve as an experimental framework for researchers studying the integration of parameterized quantum circuits with classical learning algorithms.
+
+    \item \textbf{Quantum Machine Learning Research:} The system can support controlled experiments comparing hybrid quantum-classical models with classical baselines across different circuit configurations and datasets.
+\end{enumerate}
+
+The implementation establishes a simulator-based classification workflow. Each proposed application would need its own implementation and evaluation before its suitability could be assessed.

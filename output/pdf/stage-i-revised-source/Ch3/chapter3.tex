@@ -1,0 +1,208 @@
+\chapter{Requirement Analysis}
+
+\section{Requirement Feature of System}
+
+Q-ClassicalNN must convert an image into a prediction using both classical layers and a trainable circuit. The classical encoder supplies numerical features for state preparation. The measured circuit response then becomes the input to the classifier.
+
+The major features of the proposed system are as follows:
+
+\begin{enumerate}
+    \item \textbf{Hybrid Architecture:} Integrates classical neural network components with quantum circuits to perform machine learning tasks.
+
+    \item \textbf{Classical Feature Extraction:} Uses a classical neural network component to extract relevant features and reduce the dimensionality of the input data.
+
+    \item \textbf{Quantum Feature Encoding:} Encodes extracted classical features into quantum states using angle embedding techniques.
+
+    \item \textbf{Quantum Circuit Processing:} Applies parameterized quantum gates, including rotation gates and CNOT gates, to process encoded information and introduce entanglement between qubits.
+
+    \item \textbf{Quantum Measurement:} Measures the quantum circuit outputs using Pauli-Z expectation values to obtain features for further processing.
+
+    \item \textbf{Classification:} Passes the measured quantum outputs to a classical linear classification layer to generate predictions.
+
+    \item \textbf{Model Training:} Optimizes the trainable parameters of the hybrid architecture to minimize classification loss.
+
+    \item \textbf{Performance Evaluation:} Evaluates the model using classification metrics and compares its results with a classical neural network baseline.
+\end{enumerate}
+
+
+\section{Hardware Requirements}
+
+The host computer must have enough processor capacity, memory, and storage to run training and evaluation alongside the local circuit simulator.
+
+\begin{enumerate}
+    \item \textbf{Processor:} A modern multi-core processor capable of executing Python programs and neural network computations.
+
+    \item \textbf{RAM:} A minimum of 8 GB RAM is recommended, while 16 GB or more is preferable for smoother execution.
+
+    \item \textbf{Storage:} Sufficient disk space to store the source code, datasets, Python libraries, trained models, and experimental results.
+
+    \item \textbf{Graphics Processing Unit:} A GPU is optional for the current implementation. A compatible GPU may be useful for accelerating classical neural network operations.
+
+    \item \textbf{Internet Connection:} Required for downloading datasets, installing dependencies, and accessing online documentation.
+
+    \item \textbf{Quantum Hardware:} Physical quantum computing hardware is not required for the current implementation because quantum circuits are executed using the PennyLane \texttt{default.qubit} simulator.
+\end{enumerate}
+
+
+\section{Software Requirements}
+
+The following software and libraries are required to implement and execute the proposed system.
+
+\begin{enumerate}
+    \item \textbf{Operating System:} macOS, Windows, or Linux.
+
+    \item \textbf{Programming Language:} Python is used to implement the hybrid neural network, training procedures, and evaluation routines.
+
+    \item \textbf{Deep Learning Framework:} PyTorch is used to develop classical neural network components, optimize model parameters, and manage training.
+
+    \item \textbf{Quantum Machine Learning Framework:} PennyLane is used to construct quantum circuits and integrate quantum operations with classical machine learning components.
+
+    \item \textbf{Quantum Simulator:} PennyLane \texttt{default.qubit} simulates quantum circuit operations without requiring a physical quantum processor.
+
+    \item \textbf{Numerical Computing Library:} NumPy supports numerical operations and data processing.
+
+    \item \textbf{Dataset:} The MNIST dataset is used for the initial binary classification experiment involving handwritten digits 0 and 1.
+
+    \item \textbf{Development Environment:} A Python-compatible code editor or integrated development environment is required to write, execute, debug, and maintain the source code.
+
+    \item \textbf{Version Control:} Git may be used to maintain source code versions and manage project development.
+\end{enumerate}
+
+
+\section{External Interface Requirements}
+
+The implementation exchanges data with dataset files and calls machine-learning and circuit-simulation libraries. The user controls these operations from the command line.
+
+\subsection{User Interface}
+
+Python scripts are the entry points for the current implementation. Users run training or evaluation commands and inspect the resulting predictions and metrics.
+
+These operations run from the terminal without a separate graphical interface.
+
+\subsection{Software Interfaces}
+
+The system uses the following software interfaces:
+
+\begin{enumerate}
+    \item \textbf{PyTorch Interface:} Supports classical neural network operations, tensor processing, loss computation, and parameter optimization.
+
+    \item \textbf{PennyLane Interface:} Connects quantum circuit operations with the classical machine learning workflow.
+
+    \item \textbf{NumPy Interface:} Supports numerical computations and data manipulation.
+
+    \item \textbf{Dataset Interface:} Enables the loading, preprocessing, and preparation of input images for model training and evaluation.
+\end{enumerate}
+
+\subsection{Hardware Interfaces}
+
+The current system uses the host computer's processor and memory to execute the training and simulation processes. It does not require a direct connection to a physical quantum processor. Future versions may integrate compatible quantum computing services to execute circuits on physical quantum hardware.
+
+
+\section{Nonfunctional Requirements}
+
+The following requirements address runtime, safe use, data handling, and maintenance of the experiment.
+
+\subsection{Performance Requirements}
+
+The system should satisfy the following performance requirements:
+
+\begin{enumerate}
+    \item \textbf{Classification Accuracy:} The model should produce reliable classification results on the selected evaluation dataset.
+
+    \item \textbf{Training Efficiency:} The training process should complete within a reasonable time for the selected dataset and available computational resources.
+
+    \item \textbf{Resource Utilization:} The implementation should use available memory and processing resources efficiently.
+
+    \item \textbf{Comparative Evaluation:} The hybrid model should be evaluated against a classical neural network baseline using consistent datasets and evaluation conditions.
+
+    \item \textbf{Scalability:} The architecture should allow future experiments with larger datasets, additional classes, and more complex classification tasks, subject to computational limitations.
+\end{enumerate}
+
+
+\subsection{Safety Requirements}
+
+The system is a software-based machine learning project and does not directly control physical equipment. The following precautions should be followed:
+
+\begin{enumerate}
+    \item The system should avoid unintended modification or deletion of datasets, source code, and trained model files.
+
+    \item Training and simulation processes should be executed within the available computational resources to avoid excessive resource consumption.
+
+    \item Experimental outputs should be checked for errors before being used in further analysis.
+
+    \item The classification results should not be treated as guaranteed outcomes for applications requiring safety-critical decisions.
+\end{enumerate}
+
+
+\subsection{Security Requirements}
+
+The following security requirements should be considered during the development and execution of the system:
+
+\begin{enumerate}
+    \item \textbf{Data Integrity:} Input datasets and experimental results should be maintained without unauthorized modification.
+
+    \item \textbf{Dependency Management:} Required Python libraries should be installed from trusted sources, and compatible versions should be maintained.
+
+    \item \textbf{Access Control:} Access to project files and trained models should be managed appropriately.
+
+    \item \textbf{Data Privacy:} Any sensitive data introduced in future applications should be processed and stored according to applicable privacy requirements.
+
+    \item \textbf{Secure Execution:} External datasets, files, and software dependencies should be handled carefully to reduce the risk of executing malicious content.
+\end{enumerate}
+
+
+\subsection{Software Quality Attributes}
+
+The proposed system should maintain the following software quality attributes:
+
+\begin{enumerate}
+    \item \textbf{Modularity:} Classical feature extraction, quantum circuit processing, training, and evaluation should be organized into separate components where practical.
+
+    \item \textbf{Maintainability:} The source code should be structured and documented to simplify debugging and future modifications.
+
+    \item \textbf{Reusability:} Individual components should be reusable in future experiments involving hybrid quantum-classical learning.
+
+    \item \textbf{Reliability:} The system should produce consistent results under the same experimental conditions, subject to randomness and numerical variation.
+
+    \item \textbf{Portability:} The implementation should be adaptable to supported operating systems with the required Python environment and dependencies.
+
+    \item \textbf{Extensibility:} The architecture should support future modifications to the quantum circuit, classical layers, datasets, and classification tasks.
+\end{enumerate}
+
+
+\subsection{Requirements for Reuse of Code}
+
+Individual components should be reusable so later experiments can change the dataset, circuit, or evaluation procedure with limited code changes.
+
+\begin{enumerate}
+    \item Classical feature extraction components should be designed for reuse in compatible machine learning experiments.
+
+    \item Quantum circuit definitions should be organized so that circuit parameters and supported gate operations can be modified when required.
+
+    \item Training and evaluation procedures should be reusable across experiments with compatible datasets and model architectures.
+
+    \item Common operations, including data preprocessing, metric calculation, and model evaluation, should be implemented as reusable functions wherever practical.
+
+    \item Dependencies and execution instructions should be documented to help developers reproduce the experimental environment.
+
+    \item The architecture should allow future researchers to experiment with different datasets, quantum circuit configurations, and classical classification methods.
+\end{enumerate}
+
+
+\subsection{Other Requirements (if any)}
+
+The following additional requirements support the development, testing, and future extension of the proposed system.
+
+\begin{enumerate}
+    \item \textbf{Documentation:} The project should include documentation describing the architecture, dependencies, training procedure, and evaluation methodology.
+
+    \item \textbf{Experimental Reproducibility:} Dataset selection, model configurations, and random seeds should be recorded wherever possible to support repeatable experiments.
+
+    \item \textbf{Result Reporting:} Training loss, classification metrics, and comparative results should be recorded for analysis.
+
+    \item \textbf{Model Storage:} Trained model parameters should be saved when required so that the model can be evaluated without repeating the entire training process.
+
+    \item \textbf{Future Hardware Integration:} The software architecture should permit future investigation of compatible quantum computing hardware and services.
+
+    \item \textbf{Application Expansion:} Future versions may investigate additional classification tasks and datasets to determine the generalizability and practical limitations of the proposed architecture.
+\end{enumerate}

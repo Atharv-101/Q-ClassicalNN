@@ -1,0 +1,194 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,booktabs,url,cite}
+\graphicspath{{figures/}}
+\title{Q-ClassicalNN: A Hybrid Quantum-Classical Neural Network\\A Survey and MNIST Case Study}
+\author{\IEEEauthorblockN{Paksha Bhamare, Sakshi Singh, Nidhi Gangurde, and Sakshi Chaudhari}
+\IEEEauthorblockA{Department of Artificial Intelligence and Data Science Engineering\\
+Matoshri College of Engineering and Research Centre, Nashik, Maharashtra, India}}
+\begin{document}
+\maketitle
+\begin{abstract}
+This narrative survey examines quantum feature maps, variational classifiers, quantum convolutional networks, and the costs of state preparation and measurement. The Q-ClassicalNN case study evaluates three circuit architectures on handwritten digit recognition. A four-qubit hybrid model and a classical multilayer perceptron attained mean accuracies of 99.93\% and 99.87\% on a balanced binary MNIST subset over three seeds. On a balanced ten-class subset, an eight-qubit angle-encoded model scored 34.30\% and an amplitude-encoded reflection model scored 86.50\%. A small classical convolutional network scored 86.90\% in a separate CPU diagnostic. On the full official test split, a reflection model trained on 55,000 images attained 88.96\% in exact simulation and 88.49\% at 1,024 simulated shots per image. The previous 30,000-image checkpoint attained 89.49\% on the same 10,000 test images. An independent statevector check verified the exported circuit for a selected image, and an IBM Quantum execution workflow was implemented. The results characterize simulation and classical baselines. Physical execution remains unverified.
+\end{abstract}
+\begin{IEEEkeywords}
+quantum machine learning, variational quantum classifiers, amplitude encoding, MNIST, quantum circuit simulation
+\end{IEEEkeywords}
+
+\section{Introduction}
+MNIST provides a common benchmark for handwritten digit recognition \cite{lecun}. A variational quantum classifier typically prepares a state from a classical vector, transforms it with a trainable circuit, and reads out probabilities or observables. Its end-to-end behavior depends on what the encoding retains, which functions the circuit can express, how the parameters are optimized, and the resources needed to prepare and measure the state \cite{biamonte,cerezo,opportunities}.
+
+This work connects a survey of those design choices to three stages of Q-ClassicalNN: a four-qubit binary hybrid model, an eight-qubit angle classifier, and an eight-qubit reflection classifier. The case study asks how the checkpoints perform on shared test sets, what the available CPU timing measurements show, and which simulation results are verified independently of the local model implementation. The original Q-ClassicalNN manuscript \cite{draft} and Stage I report \cite{stage} describe the binary experiment. The present survey uses that four-qubit pipeline and baseline as its starting point. The ten-class results come from later saved runs and checkpoints.
+
+\section{Survey of Representative Methods}
+\subsection{Scope and Selection}
+This narrative survey selects foundational peer-reviewed studies on feature maps, variational circuits, optimization, quantum convolution, and state preparation. It also includes the PennyLane implementation preprint and IBM's runtime documentation. The studies use different inputs, tasks, and devices. Their reported results provide methodological context for the MNIST experiments.
+
+\subsection{Feature Maps and Kernels}
+A quantum feature map embeds a classical vector $x$ as a state $\lvert\phi(x)\rangle$. The overlap $\lvert\langle\phi(x)\vert\phi(x')\rangle\rvert^2$ can serve as a similarity measure. Schuld and Killoran describe two approaches: estimate a kernel for a classical learner, or learn a variational decision function directly in the encoded space \cite{schuld}. Havl\'{i}\v{c}ek \emph{et al.} demonstrated kernel estimation and variational classification on a superconducting device for designed classification tasks \cite{havlicek}. Q-ClassicalNN uses direct circuit readout. The feature-kernel literature motivates examining what the image preprocessing preserves before optimizing the circuit.
+
+\subsection{Variational Circuits and Data Encoding}
+A parameterized quantum circuit exposes gate or unitary parameters to an optimizer. The preparation, operators, and observables determine the accessible hypothesis class \cite{benedetti,cerezo}. Schuld, Sweke, and Meyer connect the frequencies expressible by certain circuit families to their data-encoding operations \cite{encoding}. Angle encoding uses feature-controlled rotations. Amplitude encoding can represent a normalized length-$2^n$ vector using $n$ qubits, although generic preparation may still require exponentially many gates in $n$ \cite{mottonen}. This distinction is central to the case study: the angle and reflection models use eight qubits, yet their circuit exports have very different gate counts.
+
+\subsection{Quantum Convolution and Trainability}
+Cong, Choi, and Lukin introduced a quantum convolutional neural network (QCNN) with alternating local quantum convolution and pooling operations, including an application to quantum phase recognition \cite{cong}. The project architectures use dense classical feature extraction, fixed classical image pooling, or global reflections. Accordingly, we refer to them as hybrid or variational quantum classifiers. The classical CNN in the results is an image-classification baseline.
+
+Barren plateaus can make gradients exponentially small under particular circuit families and conditions \cite{mcclean}. The experiments here do not diagnose that phenomenon. Differentiable simulators can propagate gradients through the statevector, as supported by frameworks such as PennyLane \cite{pennylane}. Hardware measurement instead produces finite samples and may add device noise. Quantum learning surveys emphasize state preparation, optimization, noise, and classical benchmarks when evaluating practical cost \cite{opportunities}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{pipeline.pdf}
+\caption{Project pipelines. The original binary model (top) follows the supplied Q-ClassicalNN manuscript. The later ten-digit reflection model (bottom) uses normalized amplitude preparation and groups basis outcomes by digit.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Q-ClassicalNN Models}
+\subsection{Four-Qubit Binary Hybrid Model}
+The original manuscript \cite{draft} specifies the sequence shown in Fig.~\ref{fig:pipeline}. A 784-to-4 affine layer followed by $\tanh$ produces four features. The implementation scales them by $\pi/2$ before $R_Y$ encoding. Two variational layers apply $R_Y$, $R_Z$, and a ring of CNOTs. For the output state $\lvert\psi\rangle$, the measured feature on wire $i$ is $z_i=\langle\psi\rvert Z_i\lvert\psi\rangle$. A two-output affine layer maps $z$ to the binary class scores. The hybrid model stores 3,166 trainable parameters, including 16 circuit angles. The four final-layer $R_Z$ angles are redundant under the CNOT and computational-basis readout that follow. The classical multilayer perceptron (MLP) has hidden widths 128 and 64, rectified activations, and 108,866 parameters.
+
+\subsection{Eight-Qubit Angle Classifier}
+Fixed $4\times4$ average pooling reduces the image to 49 features. The vector is padded to 56 and encoded by $R_Y$ rotations across seven eight-wire circuit blocks. Each block applies learned $R_Z$ and $R_Y$ rotations and CNOTs between alternating pairs of wires. Its 112 trainable parameters are gate angles. A basis index $i$ maps to class $\lfloor10i/256\rfloor$. The pooled linear baseline uses the same 49 features with a 49-to-10 linear layer.
+
+\subsection{Eight-Qubit Reflection Classifier}
+The reflection classifier uses $2\times2$ pooling, retaining a $14\times14$ grid (Fig.~\ref{fig:pipeline}). The flattened values are centered by subtracting 0.13, then padded with 60 entries of value 0.23. Normalization produces a real eight-qubit amplitude state $\lvert a(x)\rangle$. For each learned unit vector $v_j$, the associated Householder operator is
+\begin{equation}
+H(v_j)=I-2v_jv_j^{\mathsf T}.
+\label{eq:house}
+\end{equation}
+Each operator is orthogonal and therefore unitary over the complex state space. The state $\lvert z\rangle=H(v_{28})\cdots H(v_1)\lvert a(x)\rangle$ is measured in the computational basis. The class distribution is
+\begin{equation}
+p(k\mid x)=\sum_{\substack{0\leq i<256\\i\bmod10=k}}\lvert z_i\rvert^2,
+\quad 0\leq k<10 .
+\end{equation}
+The 28 normalized vectors store 7,168 trainable real coefficients. A reflection depends on the axis direction up to sign. Classical preprocessing and Adam optimization surround the simulated circuit, and all trainable coefficients specify unitary operations.
+
+\section{Experimental Protocol}
+\begin{table}[t]
+\centering
+\caption{MNIST experimental configurations}
+\label{tab:protocol}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Run & Train & Valid. & Test & Epochs\\
+\midrule
+Binary hybrid and MLP & 2,000 & -- & 1,000 & 3\\
+Angle and linear & 2,000 & -- & 1,000 & 5\\
+CNN diagnostic & 2,000 & -- & 1,000 & 5\\
+Reflection 30k & 30,000 & 2,000 & 1,000 & 16\\
+Reflection 55k & 55,000 & 5,000 & 10,000 & 24\\
+\bottomrule
+\end{tabular}
+\end{table}
+The binary protocol selects the first 1,000 training and 500 official test images per class for labels 0 and 1. Adam uses batch size 16 and learning rates 0.01 (hybrid) and 0.001 (MLP). The runs use seeds 7, 21, and 42. The original ten-class experiment selects the first 200 training and 100 official test images per digit. The angle and linear models use Adam at 0.03, batch size 32, and seed 7. The separate CNN diagnostic uses the same subset, five epochs, and Adam at 0.001. Its two $3\times3$ convolutions have eight and 16 output channels, each followed by a rectifier and max pooling. A linear layer produces ten outputs.
+
+The 30,000-image reflection run holds out the next 200 examples per digit from the official training split. The 55,000-image run reserves the last 500 examples per digit from that split. Both use seed 7, batch size 128, Adam at 0.012, and negative log likelihood. Validation accuracy selects the checkpoint, with validation loss breaking ties. The selected epochs are 10 and 14. Both checkpoints are evaluated on the same 10,000 official test examples and on the balanced 1,000-image reference set (Table~\ref{tab:protocol}).
+
+Accuracy counts the proportion of correct predictions. Macro F1 gives each class equal weight. Exact simulation computes probabilities directly. The finite-shot mode draws 1,024 samples from the ideal distribution per image and classifies from the resulting frequencies. The sampling experiment uses ideal probabilities without a device noise model.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{binary_results.pdf}
+\caption{Binary-task losses averaged over three seeds and inference timing. Purple denotes the hybrid and blue denotes the MLP. The repeated benchmark uses preloaded tensors. The single-pass timings iterate a data loader. The draft timing corresponds to Table III of the original manuscript. The matrix shows the hybrid checkpoint test counts.}
+\label{fig:binary}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{accuracy.pdf}
+\caption{Ten-class accuracy by test split. The reference set uses the first 100 official test examples per digit. The full test contains all 10,000 examples. Shot-based bars use ideal simulated measurements.}
+\label{fig:accuracy}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{confusion_matrices.pdf}
+\caption{Row-normalized confusion matrices from the saved ten-class results. The first six panels use the balanced 1,000-image reference set. The last three panels use the full 10,000-image test split.}
+\label{fig:confusion}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{reflection_learning.pdf}
+\caption{Reflection training and validation curves. Dots mark the selected checkpoints. Accuracy on each validation split is used for checkpoint selection within that run.}
+\label{fig:learning}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{angle_and_cnn.pdf}
+\caption{Original angle-circuit and pooled-linear training losses (left). Median CPU inference across seven timed passes on the same 1,000 preloaded images at batch size 32 and one CPU thread (right).}
+\label{fig:cnn}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{sample_predictions.pdf}
+\caption{Representative MNIST inputs. Top: first official test image for each true digit. Bottom: corresponding $14\times14$ pooled inputs and predictions of the 55,000-image checkpoint.}
+\label{fig:samples}
+\end{figure*}
+
+\section{Results and Discussion}
+\subsection{Binary Classification}
+At seeds 7, 21, and 42, the hybrid achieved 100.00\%, 99.80\%, and 100.00\%, respectively. The MLP achieved 99.90\%, 99.90\%, and 99.80\%. Their mean accuracies were 99.93\% and 99.87\%, with sample standard deviations of 0.12 and 0.06 percentage points. Both saved single-pass comparisons reported 100\% for each model. The hybrid checkpoint confusion matrix counted 500 correct predictions for each digit and zero errors. The original manuscript reports 210.18 ms for the hybrid and 21.78 ms for the MLP, a ratio of 9.65 \cite{draft}. A second saved single pass recorded 194.50 ms and 20.27 ms. Under the preloaded-tensor protocol, the repeated median was 162.27/1.75 ms, and mean training times were 2.13/0.28 s. Fig.~\ref{fig:binary} shows losses and timing. The comparison is near the accuracy ceiling and uses models of unequal capacity.
+
+\subsection{Ten-Class Accuracy}
+\begin{table}[t]
+\centering
+\caption{Exact and sampled ten-class test results}
+\label{tab:accuracy}
+\begin{tabular}{@{}lrcc@{}}
+\toprule
+Model and mode & Test & Accuracy & Macro F1\\
+\midrule
+Angle, exact & 1,000 & 34.30\% & 0.341\\
+Angle, 1,024 shots & 1,000 & 34.40\% & 0.342\\
+Pooled linear & 1,000 & 81.70\% & 0.815\\
+CNN diagnostic & 1,000 & 86.90\% & --\\
+Reflection 30k, exact & 1,000 & 86.50\% & 0.864\\
+Reflection 30k, 1,024 shots & 1,000 & 86.60\% & 0.865\\
+Reflection 55k, exact & 1,000 & 86.00\% & 0.859\\
+\midrule
+Reflection 30k, exact & 10,000 & 89.49\% & 0.894\\
+Reflection 55k, exact & 10,000 & 88.96\% & 0.889\\
+Reflection 55k, 1,024 shots & 10,000 & 88.49\% & 0.884\\
+\bottomrule
+\end{tabular}
+\end{table}
+Figure~\ref{fig:accuracy} and Table~\ref{tab:accuracy} summarize the test results. The 30,000-image reflection checkpoint gained 52.20 percentage points over the angle classifier on the balanced subset. The encoding, processing circuit, readout, and training budget all changed. This gain captures the joint effect of those changes. The CNN attained 86.90\% on the same subset with 2,000 training examples. A full-split CNN result was unavailable.
+
+On the full test split, training on 55,000 images yielded 88.96\%, 0.53 points below the earlier reflection checkpoint. The same model also scored 0.50 points lower on the balanced subset. At 1,024 simulated shots, the 30k reference-set result was 0.10 points above exact, while the 55k full-split result was 0.47 points below exact. The ten-class results use a single training seed and the simulated shot outcomes are single seeded draws.
+
+\subsection{Error Profiles and CPU Latency}
+Fig.~\ref{fig:confusion} shows class-specific error profiles, while Fig.~\ref{fig:learning} shows the validation trajectories used for checkpoint selection. Fig.~\ref{fig:samples} illustrates the image pooling pipeline using actual test images. In the diagnostic benchmark (Fig.~\ref{fig:cnn}), the angle simulator took 877.24 ms and the CNN took 31.09 ms for the same 1,000 preloaded images. These are medians of seven timed passes at batch size 32, alternating model order after an initial accuracy pass. The angle model took about $28.2\times$ as long as the CNN. This timing applies to the measured CPU implementations.
+
+\section{Hardware Preparation and Verification}
+For $U_v\lvert0\rangle=\lvert v\rangle$, Eq.~\eqref{eq:house} can be expressed as $U_v(I-2\lvert0\rangle\langle0\rvert)U_v^\dagger$. The exporter uses uniformly controlled rotations for preparation \cite{mottonen} and serializes the circuit in OpenQASM~2 \cite{qasm}. An independent Qiskit statevector simulation of the exported full-data reflection circuit for one input reproduced the model class probabilities with a maximum absolute difference of $1.10\times10^{-7}$.
+
+The IBM Quantum client prepares one circuit per selected image, transpiles it for a chosen backend, submits a Sampler job, records the job ID, and converts returned counts into class probabilities \cite{ibm}. The angle circuit exported 196 instructions per image. The measured reflection export for the full-data checkpoint contained 61,588 instructions before backend transpilation. Such circuit size can affect device suitability and noise exposure. The dashboard reads collected hardware results when available. No physical IBM job had been recorded when this report was prepared.
+
+\section{Limitations and Future Work}
+The binary experiment uses an easy task with a fixed subset, unequal model capacity, and different learning rates. The ten-class studies change several factors together, and the two reflection runs use different validation partitions. Class composition differs between the balanced subset and the full test set. The reported timing tests use different batch-loading protocols and do not establish hardware runtime or energy use.
+
+A controlled ablation could fix the feature resolution, tuning budget, training examples, and validation split while varying encoding and unitary form. A classical control could implement the same orthogonal transform and grouped squared amplitudes as the reflection simulator. A physical hardware experiment should record backend, job ID, shots, transpiled two-qubit gate count and depth, and execution timing. Measuring the same examples with an ideal-shot reference would help quantify device-induced degradation.
+
+\section{Conclusion}
+The project demonstrates a four-qubit hybrid classifier and two eight-qubit variational classifiers on MNIST. The reflection architecture achieved higher ten-class accuracy than the original angle circuit under the reported configurations. Scaling the reflection experiment to 55,000 training images yielded 88.96\% on the complete official test split, compared with 89.49\% for the previous checkpoint. The classical CNN outperformed the angle model in the measured CPU diagnostic. Export and local equivalence checks support a subsequent physical evaluation.
+
+\section*{Acknowledgment}
+The authors acknowledge the guidance of Mrs. Sonali K. Deore, Department of Artificial Intelligence and Data Science Engineering, MCOERC.
+
+\begin{thebibliography}{00}
+\bibitem{lecun} Y. LeCun, L. Bottou, Y. Bengio, and P. Haffner, ``Gradient-based learning applied to document recognition,'' \emph{Proc. IEEE}, vol. 86, no. 11, pp. 2278--2324, 1998, doi: 10.1109/5.726791.
+\bibitem{biamonte} J. Biamonte \emph{et al.}, ``Quantum machine learning,'' \emph{Nature}, vol. 549, pp. 195--202, 2017, doi: 10.1038/nature23474.
+\bibitem{cerezo} M. Cerezo \emph{et al.}, ``Variational quantum algorithms,'' \emph{Nat. Rev. Phys.}, vol. 3, pp. 625--644, 2021, doi: 10.1038/s42254-021-00348-9.
+\bibitem{opportunities} M. Cerezo, G. Verdon, H.-Y. Huang, L. Cincio, and P. J. Coles, ``Challenges and opportunities in quantum machine learning,'' \emph{Nat. Comput. Sci.}, vol. 2, pp. 567--576, 2022, doi: 10.1038/s43588-022-00311-3.
+\bibitem{draft} P. Bhamare, S. Singh, N. Gangurde, and S. Chaudhari, ``Q-ClassicalNN: A hybrid quantum-classical neural network,'' unpublished project manuscript.
+\bibitem{stage} P. Bhamare, S. Singh, N. Gangurde, and S. Chaudhari, ``Q-ClassicalNN: A hybrid quantum-classical neural network,'' Project Stage I Rep., MCOERC, Nashik, India, academic year 2026--2027.
+\bibitem{schuld} M. Schuld and N. Killoran, ``Quantum machine learning in feature Hilbert spaces,'' \emph{Phys. Rev. Lett.}, vol. 122, Art. no. 040504, 2019, doi: 10.1103/PhysRevLett.122.040504.
+\bibitem{havlicek} V. Havl\'{i}\v{c}ek \emph{et al.}, ``Supervised learning with quantum-enhanced feature spaces,'' \emph{Nature}, vol. 567, pp. 209--212, 2019, doi: 10.1038/s41586-019-0980-2.
+\bibitem{benedetti} M. Benedetti, E. Lloyd, S. Sack, and M. Fiorentini, ``Parameterized quantum circuits as machine learning models,'' \emph{Quantum Sci. Technol.}, vol. 4, Art. no. 043001, 2019, doi: 10.1088/2058-9565/ab4eb5.
+\bibitem{encoding} M. Schuld, R. Sweke, and J. J. Meyer, ``Effect of data encoding on the expressive power of variational quantum-machine-learning models,'' \emph{Phys. Rev. A}, vol. 103, Art. no. 032430, 2021, doi: 10.1103/PhysRevA.103.032430.
+\bibitem{mottonen} M. M\``ott\''onen, J. J. Vartiainen, V. Bergholm, and M. M. Salomaa, ``Transformation of quantum states using uniformly controlled rotations,'' \emph{Quantum Inf. Comput.}, vol. 5, no. 6, pp. 467--473, 2005.
+\bibitem{cong} I. Cong, S. Choi, and M. D. Lukin, ``Quantum convolutional neural networks,'' \emph{Nat. Phys.}, vol. 15, pp. 1273--1278, 2019, doi: 10.1038/s41567-019-0648-8.
+\bibitem{mcclean} J. R. McClean \emph{et al.}, ``Barren plateaus in quantum neural network training landscapes,'' \emph{Nat. Commun.}, vol. 9, Art. no. 4812, 2018, doi: 10.1038/s41467-018-07090-4.
+\bibitem{pennylane} V. Bergholm \emph{et al.}, ``PennyLane: Automatic differentiation of hybrid quantum-classical computations,'' arXiv:1811.04968, 2018.
+\bibitem{qasm} A. W. Cross, L. S. Bishop, J. A. Smolin, and J. M. Gambetta, ``Open quantum assembly language,'' arXiv:1707.03429, 2017.
+\bibitem{ibm} IBM Quantum, ``Sampler inputs and outputs,'' IBM Quantum Documentation. Accessed: Dec. 1, 2026. [Online]. Available: \url{https://quantum.cloud.ibm.com/docs/guides/sampler-input-output}
+\end{thebibliography}
+\end{document}

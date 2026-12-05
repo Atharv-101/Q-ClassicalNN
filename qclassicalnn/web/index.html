@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <meta name="description" content="Run an eight-qubit MNIST classifier and inspect its circuit and benchmark.">
+  <title>Q-ClassicalNN Lab</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script defer src="/dashboard.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <a href="#" class="wordmark"><span class="logo" aria-hidden="true">Q</span> Q-ClassicalNN</a>
+      <nav aria-label="Sections">
+        <a href="#experiment">Experiment</a>
+        <a href="#workflow">Circuit</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="/compare">Quantum vs. CNN</a>
+        <a href="/?dataset=cifar10">CIFAR-10 transfer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="lab-switch" aria-label="Lab dataset">
+      <a href="/" aria-current="page">MNIST digits</a>
+      <a href="/?dataset=cifar10">CIFAR-10 photos</a>
+    </nav>
+    <section class="intro" aria-labelledby="title">
+      <div><p class="eyebrow">QUANTUM MACHINE LEARNING LAB</p>
+      <h1 id="title">Quantum digit lab<span>.</span></h1>
+      <p>Run a handwritten digit through an eight-qubit circuit and inspect how its measurements become a prediction.</p></div>
+      <div class="intro-stats" aria-label="Model configuration">
+        <div><strong>08</strong><span>Qubits</span></div>
+        <div><strong>10</strong><span>Digit classes</span></div>
+        <div><strong id="circuit-size">28</strong><span id="circuit-size-label">Reflections</span></div>
+      </div>
+    </section>
+
+    <section id="experiment" class="workbench" aria-label="Live experiment">
+      <article class="input-panel">
+        <div class="panel-heading"><h2>MNIST sample</h2><span class="panel-tag">TEST SET</span></div>
+        <div id="digits" class="digit-list" aria-label="Choose a digit"></div>
+        <div class="sample">
+          <canvas id="image" width="28" height="28" role="img" aria-label="Selected MNIST sample"></canvas>
+        </div>
+        <div class="sample-meta">
+          <div><span class="micro">TRUE LABEL</span><strong id="label">—</strong></div>
+          <div><span class="micro">MNIST INDEX</span><strong id="index">—</strong></div>
+          <button type="button" id="next" class="button secondary">Next sample</button>
+        </div>
+      </article>
+
+      <article class="output-panel">
+        <div class="panel-heading"><h2>Prediction</h2><span class="panel-tag" id="mode-tag">STATEVECTOR</span></div>
+        <div class="prediction-summary" aria-live="polite">
+          <div class="prediction-digit" id="prediction">—</div>
+          <div><p class="micro">PREDICTED DIGIT</p><strong id="confidence">Awaiting simulation</strong><p id="status" class="prediction-status"></p></div>
+        </div>
+        <div class="chart-head"><span>Class probabilities</span><span>0–100%</span></div>
+        <div id="probabilities" class="probabilities" aria-label="Predicted class probabilities"></div>
+        <div class="controls">
+          <label class="field">Inference mode
+            <select id="mode"><option value="exact">Exact simulation</option><option value="sampled">1,024 shots</option></select>
+          </label>
+          <button type="button" id="run" class="button primary">Run circuit</button>
+        </div>
+        <p class="message" id="error" role="alert" hidden></p>
+      </article>
+    </section>
+
+    <section id="workflow" class="section">
+      <div class="section-heading"><div><p class="eyebrow">MODEL WORKFLOW</p><h2>From pixels to probabilities</h2></div><a id="download" class="button secondary" href="/api/circuit">Download OpenQASM</a></div>
+      <div class="steps">
+        <article><h3>Pool pixels</h3><canvas id="pooled" width="7" height="7" role="img" aria-label="Pooled image representation"></canvas><p id="pool-description">Average 2 × 2 tiles to get 196 input values.</p></article>
+        <article><h3 id="encoding-title">Encode amplitudes</h3><div class="formula" id="encoding-formula">196 → 256</div><p id="encoding-description">Center, pad, and normalize the pooled pixels to prepare an eight-qubit state.</p></article>
+        <article><h3 id="circuit-title">Apply reflections</h3><div class="formula" id="circuit-formula">H(v) = I − 2vvᵀ</div><p id="circuit-description">Apply 28 learned unitary reflections before measuring the register.</p></article>
+        <article><h3>Measure &amp; group</h3><div class="formula">256 → 10</div><p>Group basis outcomes into ten digit probabilities.</p></article>
+      </div>
+    </section>
+
+    <section id="benchmark" class="section benchmark">
+      <div class="section-heading"><div><p class="eyebrow">SAVED TEST RUN</p><h2>Benchmark results</h2><p id="benchmark-meta"></p></div></div>
+      <div class="benchmark-grid">
+        <article class="benchmark-card"><h3>Test accuracy</h3><div id="scores"></div></article>
+        <article class="benchmark-card">
+          <div class="panel-heading"><h3>Confusion matrix</h3><label class="sr-only" for="matrix-mode">Benchmark model</label><select id="matrix-mode"></select></div>
+          <p class="matrix-label">Rows show true digits. Columns show predicted digits.</p>
+          <div id="matrix"></div>
+        </article>
+      </div>
+    </section>
+    <section id="hardware" class="section" hidden>
+      <div class="section-heading"><div><p class="eyebrow">IBM QUANTUM</p><h2>Hardware results</h2><p id="hardware-meta"></p></div></div>
+      <article class="benchmark-card" id="hardware-samples"></article>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Q-ClassicalNN · Final-year AI &amp; Data Science project</span><span>Eight qubits · Local simulator</span></footer>
+</body>
+</html>

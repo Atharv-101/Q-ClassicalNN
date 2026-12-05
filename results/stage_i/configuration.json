@@ -1,0 +1,33 @@
+{
+  "train_per_class": 1000,
+  "test_per_class": 500,
+  "batch_size": 16,
+  "epochs": 3,
+  "seeds": [
+    7,
+    21,
+    42
+  ],
+  "learning_rates": {
+    "Q-ClassicalNN": 0.01,
+    "Classical NN": 0.001
+  },
+  "dataset": "MNIST digits 0 and 1, first examples per class in each official split",
+  "preprocessing": "torchvision ToTensor scales grayscale values to [0, 1]",
+  "loss": "CrossEntropyLoss",
+  "optimizer": "Adam",
+  "quantum_device": "default.qubit, 4 qubits, 2 layers, analytic expectations",
+  "inference": "5 CPU passes per run after one warm-up. Preloaded tensors, forward pass and argmax, no data loading.",
+  "environment": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.10.0",
+    "torch_threads": 4,
+    "packages": {
+      "torch": "2.14.1",
+      "torchvision": "0.29.1",
+      "pennylane": "0.42.3",
+      "numpy": "2.2.6",
+      "matplotlib": "3.10.9"
+    }
+  }
+}

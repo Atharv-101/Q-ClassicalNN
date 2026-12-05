@@ -1,0 +1,178 @@
+@title Q-ClassicalNN: A Hybrid Quantum-Classical Neural Network
+@authors Bhamare Paksha, Singh Sakshi, Gangurde Nidhi, Chaudhari Sakshi
+@affiliation Department of Artificial Intelligence and Data Science Engineering, Matoshri College of Engineering and Research Centre, Nashik, Maharashtra, India
+@abstract Q-ClassicalNN evaluates how compact parameterized quantum circuits can be integrated into supervised image classification. The original system maps a handwritten image to four features and uses a four-qubit circuit for binary MNIST recognition. A subsequent architecture combines a frozen ImageNet-pretrained ResNet-18 with a four-qubit classifier and extends it to ten CIFAR-10 classes. To reduce the four-value bottleneck, the proposed wide classifier projects each image to eight groups of four features, applies a shared four-qubit circuit to each group, and combines 32 Pauli-Z expectation values in a classical output layer. On a common 2,000-image CIFAR-10 test subset, the wide model achieved 77.25% accuracy and 0.771 macro F1, compared with 36.10% for the original quantum head and 63.05% for a four-unit classical control. Earlier binary MNIST runs yielded 99.93% mean accuracy for the hybrid model and 99.87% for the classical baseline. Additional experiments report exact simulation, ideal finite-shot inference, and controlled CPU timing. A local web lab supports live image classification and OpenQASM export. The observed improvement compares model configurations on the same test subset. Physical quantum execution remains unverified.
+@keywords Quantum machine learning, hybrid neural networks, variational quantum circuits, transfer learning, image classification, CIFAR-10, MNIST
+@h 1. Introduction
+Image classification assigns a semantic label to a numerical representation of an image. Convolutional models learn spatial feature hierarchies, while hybrid quantum-classical classifiers can insert a parameterized circuit between conventional feature extraction and classification. The challenge is to make the circuit interface useful under a small qubit budget.
+The original Q-ClassicalNN experiment addressed handwritten digits 0 and 1. Although the binary task establishes a useful implementation check, a near-ceiling result leaves little room to distinguish the contributions of the circuit, preprocessing, and classifier. Natural photographs require discrimination across variation in color, viewpoint, and background, so the project was extended to CIFAR-10 [8].
+The current system adopts the transfer-learning pattern studied by Mari et al. [1]. A fixed ResNet-18 produces features that a trainable projection adapts to a four-qubit register. The project retains the two binary CIFAR-10 tasks from that work and provides a separate ten-class evaluation. The wider head tests whether more measured features improve this ten-class configuration while the register remains fixed at four wires.
+@page
+@s 1.1 Research Motivation
+Four qubits can be simulated and inspected on a conventional computer. This makes it possible to verify circuit operations, repeat inference, and trace how quantum measurements are turned into class scores. In a narrow head, however, each image produces only four measured features before the final linear layer. Widening the measured representation without increasing the register size offers a practical design for the ten-class task.
+A fixed pretrained feature extractor also lets the quantum and classical heads start from the same representation. This makes a comparison more informative than comparing architectures with unrelated input features. Model width, optimizer settings, and runtime still need to be reported because they can affect the outcome.
+@s 1.2 Problem Statement
+The task is to map a classical image to a probability distribution over a known set of classes. The model must extract usable features from RGB inputs, map them to a compact circuit representation, and reconstruct class scores from measurement statistics.
+The research question is whether a wider circuit-based head improves ten-class recognition over the original four-output head when both are tested on the same balanced CIFAR-10 subset. The work also examines how binary results, simulator runtime, and circuit export should be interpreted.
+@s 1.3 Research Objectives
+@bullet Implement and evaluate the four-qubit hybrid classifier on binary MNIST.
+@bullet Adapt a frozen ImageNet-pretrained ResNet-18 to a four-qubit dressed classifier.
+@bullet Compare the original quantum head, classical control, and wide quantum head on a shared ten-class split.
+@bullet Preserve checkpoint selection, test metrics, and circuit interfaces for reproducible evaluation.
+@s 1.4 Research Contributions
+The implementation provides a wide quantum head using eight feature groups and one shared four-qubit circuit. The evaluation records both the increase in accuracy and the changes in model capacity and training schedule. The web lab connects those experimental checkpoints to test-image selection, local upload, class probability displays, confusion matrices, and circuit download.
+@s 1.5 Organization of the Paper
+Section 2 reviews related work. Section 3 gives the theoretical background. Sections 4 and 5 describe the method and implementation. Section 6 specifies datasets, baselines, and measurements. Section 7 presents results. Sections 8 and 9 discuss limitations, future work, and conclusions.
+@h 2. Related Work
+The most relevant research concerns quantum feature maps, variational circuits, transfer learning, and fair comparisons with classical classifiers. These areas inform the design of the Q-ClassicalNN experiments.
+@page
+@s 2.1 Quantum-Enhanced Feature Spaces
+Havlíček et al. explored supervised learning using quantum feature spaces [2]. A feature map prepares a state from a classical input, and measurements can be used either in a variational classifier or to estimate kernel values. The Q-ClassicalNN transfer heads use the variational route. Their readout is constructed from four local Pauli-Z expectations per circuit pass.
+The encoded representation determines what the circuit receives. The original MNIST model learns a projection from pixels. The transfer model instead receives features from a pretrained network. The reflection experiments investigate amplitude encoding as a distinct route, with the software cost of preparing a general state exposed by circuit export.
+@s 2.2 Variational Quantum Algorithms
+Variational algorithms combine a parameterized quantum circuit with a classical optimizer [3]. The optimizer adjusts a set of trainable parameters to minimize an objective derived from the circuit response. In this work the supervised objective is cross-entropy. Simulation provides exact expectation values and permits backpropagation through the circuit implementation.
+Trainability and operational cost must be measured independently of test accuracy. A greater number of circuit evaluations per image can improve representation capacity while increasing runtime, even when the register still uses four qubits.
+@s 2.3 Quantum Machine Learning Frameworks
+PennyLane supports differentiable hybrid programs and integrates with PyTorch [4]. The project uses its local simulator for the dressed circuits. PyTorch provides the data loaders, classical layers, losses, and optimizer. OpenQASM [7] exports are generated from trained circuits for a selected image, and the project retains a separate IBM Quantum integration for compatible inference workflows.
+@s 2.4 Classical Neural Networks for Image Classification
+LeCun et al. demonstrated the effectiveness of learned convolutional features for document recognition [5]. Residual connections are the basis of ResNet architectures [9]. Mari et al. used an ImageNet-pretrained ResNet-18 followed by a trainable four-qubit head for image classification [1]. Their CIFAR-10 cases are cats versus dogs and planes versus cars. Those tasks motivate the binary configurations in this work.
+The present classical comparison includes a multilayer perceptron for binary MNIST, a two-layer CNN for full MNIST and direct-pixel CIFAR-10, and a compact classical control sharing the frozen ResNet-18 features for the transfer experiments.
+@s 2.5 Research Gap
+A binary experiment does not establish multiclass behavior. The present study therefore compares a one-pass four-output head with a wider shared-circuit head on ten CIFAR-10 classes. It records exact splits and keeps the binary experiments separate from the ten-class benchmark. A capacity-matched classical comparison remains necessary to isolate the contribution of the quantum transformation.
+@page
+@h 3. Theoretical Background
+@s 3.1 Classical Bits and Quantum Bits
+A classical binary variable takes the value 0 or 1. A pure single-qubit state has two amplitudes whose squared magnitudes sum to one. An n-qubit pure state is described by 2<super>n</super> complex amplitudes in the computational basis. Thus the four-qubit register used in the transfer classifier has 16 basis states.
+@eq |psi&gt; = alpha|0&gt; + beta|1&gt;, with |alpha|² + |beta|² = 1.   (1)
+In the transfer architecture, the four angle features parameterize separate single-qubit rotations at the start of each pass. In the reflection architecture, the normalized feature vector supplies the amplitudes of an eight-qubit state, which is processed by unitary Householder reflections [6]. These are different encoding strategies with different input costs.
+@s 3.2 Quantum Gates
+A unitary gate preserves the norm of the quantum state. A Hadamard gate takes |0&gt; to an equal superposition of |0&gt; and |1&gt;. The R<sub>Y</sub> gate rotates a qubit about the Y axis of the Bloch sphere. The transfer circuit starts with Hadamard gates and feature-dependent R<sub>Y</sub> rotations. Later R<sub>Y</sub> rotations have trainable angles.
+@eq R<sub>Y</sub>(theta) = exp(-i theta Y/2).   (2)
+@s 3.3 Entanglement
+A controlled-NOT gate uses one qubit as control and flips a target qubit when the control is |1&gt;. Its action on a suitable superposition can generate entanglement. The dressed circuit uses three CNOTs per circuit layer. The eight groups in the wide head are evaluated as independent passes through one four-qubit circuit, with shared trainable angles. Their outputs are combined classically.
+@s 3.4 Quantum Measurement
+The Pauli-Z observable has eigenvalues +1 and -1. The expectation on wire i is the difference between the probabilities of observing 0 and 1 on that wire. Under finite sampling, the expectation can be estimated from the observed counts.
+@eq z<sub>i</sub> = &lt;psi|Z<sub>i</sub>|psi&gt; = P(0 on i) - P(1 on i).   (3)
+The transfer experiments calculate the expectation exactly in the simulator. Earlier reflection-model runs also report ideal simulated sampling. Physical measurements may introduce errors from state preparation, gates, and readout, which are outside the exact simulator benchmark.
+@s 3.5 Hybrid Quantum-Classical Learning
+A classical feature extractor maps image pixels to numerical features. A trainable projection adapts the features to a register. The circuit transforms them and produces measurements, which a final classical layer converts to scores. During training the loss is propagated through trainable components. The ResNet-18 weights remain frozen in both the original and wide transfer classifiers.
+@page
+@h 4. Proposed Methodology
+@s 4.1 Overview
+The project first develops a binary MNIST pipeline and then tests a transfer classifier on color photographs. The original transfer head follows the dressed-circuit pattern of Mari et al. [1]. The wide head extends that pattern using repeated evaluations of the same four-wire circuit with independently projected input features.
+@fig architecture.png|Figure 1 - Wide CIFAR-10 transfer classifier with shared circuit parameters.|100
+@s 4.2 Dataset Preparation
+MNIST contains 28 × 28 grayscale digit images [5]. The original binary run selects the first 1,000 training and 500 official test examples per digit for labels 0 and 1. Later MNIST runs use all ten classes with either a balanced subset or the entire official test split.
+CIFAR-10 contains 32 × 32 RGB photographs in ten classes [8]. The reported transfer runs use the first 250 training examples and the last 100 training examples per class as disjoint training and validation subsets. The first 200 official test images per class are held out for evaluation. The two binary tasks restrict these splits to their respective class pairs.
+@s 4.3 Classical Feature Extraction
+The original binary model trains a 784-to-4 projection with a hyperbolic tangent. The CIFAR-10 transfer model resizes images to 96 × 96, applies ImageNet normalization, and uses the frozen ResNet-18 trunk to produce 512 features. The backbone removes its ImageNet classification layer. Cached features are reused when training and testing the heads.
+@s 4.4 Angle Embedding
+The narrow transfer head applies a 512-to-4 affine map, followed by tanh. Multiplication by pi/2 maps each output to a bounded angle. The wide head first normalizes its 512 features and then learns a projection to 32 angles arranged in eight groups of four.
+@eq theta<sub>g,i</sub> = (pi/2) tanh([W<sub>e</sub> h + b<sub>e</sub>]<sub>g,i</sub>).   (4)
+The symbol h denotes the backbone features after normalization for the wide head. The input group is embedded by a Hadamard gate followed by an R<sub>Y</sub> rotation on each of the four wires.
+@s 4.5 Parameterized Circuit Processing
+The narrow head uses five layers for cats versus dogs and the ten-class variant, and four layers for planes versus cars. The wide head uses three layers across eight passes. Each layer applies four trainable Y rotations followed by CNOTs on ordered pairs (1, 2), (2, 3), and (0, 1). Circuit parameters are shared across the eight groups, while the projection supplies distinct input angles.
+@page
+@s 4.6 Measurement Layer
+The simulator returns the four Pauli-Z expectations in wire order for each pass. In the narrow head, the whole measured representation has four entries. In the wide head, the outputs from the eight input groups are concatenated in their input order to produce a 32-component vector.
+@eq z = [z<sub>1,0</sub>, ..., z<sub>1,3</sub>, ..., z<sub>8,0</sub>, ..., z<sub>8,3</sub>].   (5)
+This design trades additional evaluations for increased output dimension. It can be expressed as eight circuits using the same four-wire register sequentially. In the software simulator the groups are batched for evaluation. These two descriptions refer to the same independent input groups.
+@s 4.7 Classical Classification Layer
+A final affine map transforms measured features to logits. The output dimension is two for either binary task and ten for the multiclass task. Applying softmax yields a normalized probability distribution, and the predicted class is the class with the highest probability.
+@eq s = W<sub>c</sub>z + b<sub>c</sub>,   p(k|x) = exp(s<sub>k</sub>) / sum<sub>j</sub> exp(s<sub>j</sub>).   (6)
+The classical control uses the frozen features, the initial four-unit projection, a trainable classical layer with tanh, and a linear output layer. The control helps compare narrow heads with identical inputs. Its width is smaller than the wide quantum head, which changes the interpretation of their comparison.
+@s 4.8 Training Objective
+The optimizer minimizes average negative log likelihood on labeled examples. For each image, the objective uses the predicted probability of its true label. The feature extractor is frozen, while the projection, circuit angles, and classifier are trainable.
+@eq L = -(1/N) sum<sub>j=1</sub><super>N</super> log p(y<sub>j</sub>|x<sub>j</sub>).   (7)
+Validation accuracy selects the saved checkpoint. When checkpoints tie in validation accuracy, the lower validation loss determines the selection. The official test subset is used for final reporting.
+@s 4.9 Algorithm
+@bullet Read the image, resize it, and normalize its RGB channels.
+@bullet Extract 512 features using frozen ResNet-18 parameters.
+@bullet Project the features to four angles for the narrow classifier or eight groups for the wide classifier.
+@bullet Embed each group, apply the trainable rotations and CNOT gates, and evaluate four expectations.
+@bullet Concatenate the measurement vectors, compute logits, and produce a class prediction.
+@bullet During training, update trainable weights and select the checkpoint on validation data.
+@h 5. System Architecture and Implementation
+@s 5.1 System Architecture
+The application separates preprocessing, the feature extractor, the classifier head, the results store, and the interface. The Digit Lab offers a dataset switch between MNIST and CIFAR-10. In the ten-class transfer view, the original and wide quantum heads run beside the classical control on the same photograph.
+@page
+@s 5.2 Input Processing Module
+The system reads official MNIST and CIFAR-10 test images by index. The CIFAR-10 gallery groups examples by their true class. The upload interface accepts local JPEG, PNG, and WebP images, applies a square center crop, and reduces the payload to a 32 × 32 RGB array. An uploaded image has no supplied ground-truth label, so its prediction is displayed without adding it to benchmark statistics.
+@s 5.3 Classical Neural Network Module
+For the transfer model, the backbone is TorchVision's ImageNet V1 ResNet-18 with an identity output in place of the original classifier. Frozen parameters and cached 512-feature vectors allow the same inputs to be used by all heads. The final classification layer is learned separately for each task.
+The earlier MNIST and CIFAR-10 programs also provide independent classical neural-network baselines. Their training settings and data splits are reported with their results to prevent comparisons across different test populations.
+@s 5.4 Quantum Processing Module
+The dressed operations and wire order are implemented in PennyLane. The wider classifier batches eight feature groups and uses the same set of trainable circuit angles for every group. For each selected image, the export contains one OpenQASM file for the original head and eight additional files when the wide head is available. A decoder manifest records measurement order, class labels, output-layer weights, and biases.
+@s 5.5 Classification and Evaluation Module
+The interface displays live predictions, class probabilities, saved test accuracy, macro F1, and confusion matrices. Confusion matrices report how true labels are distributed across predicted labels. Their per-row intensity encodes the fraction of examples in the true class, while cell values display counts.
+@s 5.6 Software Implementation
+PyTorch performs tensor operations and training. PennyLane provides exact expectation values. The local Python HTTP server serves the Digit Lab and runs inference locally. The web client draws the CIFAR-10 preview and supports circuit downloads for gallery or uploaded images.
+@s 5.7 Reproducibility Considerations
+The repository preserves checkpoints, JSON metrics, and per-epoch CSV records. The wide training command reads the original ten-class dataset sizes and input resolution. The reported wide result verifies the saved baseline checkpoint on the same test examples. The web application checks checkpoint digests before pairing its wider classifier with the saved benchmark.
+@h 6. Experimental Setup
+@s 6.1 Dataset Configuration
+The binary and full-split MNIST experiments, direct-pixel CIFAR-10 experiment, and subset transfer experiments are distinct protocols. Table 1 reports their splits. CIFAR-10 transfer training uses a fixed seed and balances all splits by class. The same training, validation, and test images are used by the models in the 2,000-image ten-class transfer comparison.
+@page
+@table config
+@s 6.2 Classical Baseline
+The binary MNIST multilayer perceptron uses two hidden layers of widths 128 and 64. The full MNIST comparison uses a two-layer CNN trained on the same 55,000 examples and evaluated on the same 10,000 images as the reflection checkpoint. The CNN uses five epochs, while the quantum checkpoint was chosen from a 24-epoch run.
+The transfer control replaces the narrow quantum sublayer with a four-unit classical transformation. It uses the same frozen features and test images as the original quantum classifier. The wide head has a larger trainable projection and output layer, so that comparison measures the performance of the resulting models under their reported configurations.
+@s 6.3 Accuracy Measurement
+Accuracy is the count of correct predictions divided by the total number of test examples. Macro F1 is the arithmetic mean of the class-specific F1 scores, with equal weight for every class.
+@eq Accuracy (%) = 100 × correct predictions / test examples.   (8)
+The ten-class confusion matrices show class-conditional error patterns. For publication, they are normalized by true-class counts. A test sample is counted once for each model.
+@s 6.4 Repeated Runs
+The initial binary MNIST experiment uses seeds 7, 21, and 42. It reports the mean accuracy and sample standard deviation as a description of observed variation. The CIFAR-10 transfer and wide experiments are single-seed runs with seed 7. Their results are point estimates and do not quantify variation across training seeds.
+@s 6.5 Inference-Time Measurement
+The full MNIST benchmark uses one CPU thread, batches of 128 preloaded images, a warm-up pass for each model, and seven alternating timed passes. Each pass measures forward computation and class selection. The older binary checkpoint timing includes data-loader iteration. Timing numbers from these protocols characterize their respective software execution paths.
+@page
+@h 7. Results and Discussion
+@s 7.1 Classification Accuracy
+In the central ten-class transfer benchmark, the wide model achieved 77.25% accuracy and 0.771 macro F1. The narrow quantum model achieved 36.10%, while the classical control achieved 63.05%. The wide model gained 41.15 percentage points relative to the original quantum head and 14.20 points relative to the narrow classical control on the same 2,000 images.
+@table results
+@fig transfer_accuracy.png|Figure 2 - Test accuracy for the three transfer heads on the same 2,000-image CIFAR-10 subset.|113
+The binary transfer runs reached 81.75% for cats versus dogs and 97.75% for planes versus cars. Their classical counterparts reached 80.75% and 97.25%. These differences are small and were observed in one run. The source study used different training settings, so its results provide architectural context [1].
+@s 7.2 Inference-Time Comparison
+The full MNIST reflection simulator completed the measured workload in a median 49.1 ms, compared with 336.3 ms for the CNN. The CNN nevertheless attained higher accuracy, 98.26% versus 88.96%. The binary hybrid checkpoint and its MLP control showed the opposite timing order in their saved single-pass comparison.
+@table timing
+These measurements concern the listed CPU implementations. A physical run may have different transpilation, sampling, queueing, and execution costs.
+@page
+@s 7.3 Interpretation of Accuracy
+The gain is consistent with a benefit from widening the four-value representation to 32 features. The architecture, parameter count, and optimization schedule changed together, so this experiment cannot isolate the contribution of any one factor.
+@fig confusion.png|Figure 3 - Row-normalized confusion matrices for the ten-class transfer benchmark. Class IDs 0 to 9 are airplane, automobile, bird, cat, deer, dog, frog, horse, ship, and truck.|120
+The original binary MNIST setup reached near-ceiling accuracy for both models over three seeds, with sample standard deviations of 0.12 and 0.06 percentage points. In the larger MNIST reflection study, the prior 30,000-image checkpoint scored 89.49% on the full test split, while the 55,000-image checkpoint scored 88.96%. A larger training split did not yield an improvement in that comparison.
+@fig wide_learning.png|Figure 4 - Training and validation traces for the wide classifier. The dotted line marks validation-selected epoch 6.|101
+@s 7.4 Interpretation of Computational Cost
+A shared register fixes the per-pass width at four qubits, but the wide model evaluates eight feature groups per image. The wider projection also raises the trainable parameter count to 16,758. Any interpretation of performance must include the additional computation, data preprocessing, and output width.
+The earlier full MNIST reflection circuit generated 61,588 instructions for an inspected image before device-specific transpilation. This count illustrates the cost of generic state preparation. It belongs to a different architecture than the four-qubit transfer heads. Their exports consist of shallow circuits plus a classical decoder manifest.
+@s 7.5 Overall Findings
+The transfer model performs well on the binary tasks, and the wider representation improves ten-class accuracy. The classical comparisons depend on model capacity and evaluation protocol.
+@h 8. Limitations and Future Work
+@s 8.1 Dataset Limitations
+The wide checkpoint was tested on a balanced 2,000-image subset of CIFAR-10. Uploaded photographs may contain objects outside the selected labels, and their displayed probabilities have not been calibrated for that use.
+@page
+@s 8.2 Circuit-Size Limitations
+The wider head uses eight circuit passes per image. A hardware implementation would need to estimate four Pauli-Z expectations from each pass and supply them to the classical decoder.
+@s 8.3 Simulator Limitations
+The transfer experiments use exact statevector simulation. Earlier ideal finite-shot results exclude hardware noise. No authenticated physical quantum job is reported.
+@s 8.4 Computational Efficiency
+The measured speed comparison applies to the listed MNIST CPU implementations. A hardware or transfer-learning benchmark should record feature extraction, circuit compilation, execution, and queueing separately.
+@s 8.5 Statistical Evaluation
+The central comparison uses one seed. A width-matched classical control and paired confidence intervals would help distinguish the effects of head capacity, learning schedule, and circuit design.
+@s 8.6 Future Research Directions
+@bullet Evaluate all 10,000 official CIFAR-10 test images and repeat training across seeds.
+@bullet Match head width and tuning budget, and measure the effect of circuit depth and feature-group count.
+@bullet Run the exported circuits on a physical device and compare against ideal-shot inference.
+@h 9. Conclusion
+Q-ClassicalNN combines conventional image feature extraction, parameterized quantum processing, and a classical prediction layer. The study began with four-qubit binary MNIST and expanded to CIFAR-10 transfer learning using a frozen ResNet-18. The wide variant retains a four-qubit register per pass while combining 32 measured features. It attained 77.25% accuracy on 2,000 held-out CIFAR-10 images, compared with 36.10% for the original quantum head and 63.05% for the narrower classical control.
+The system makes these experiments inspectable through a local Digit Lab, saved checkpoints, and image-specific OpenQASM export. The results document a simulator-based improvement within the project. Controlled capacity-matched experiments and physical execution are needed to test whether the observed gains transfer to more realistic quantum workloads.
+@h References
+@ref [1] A. Mari, T. R. Bromley, J. Izaac, M. Schuld, and N. Killoran, "Transfer learning in hybrid classical-quantum neural networks," Quantum, vol. 4, art. 340, 2020. doi: 10.22331/q-2020-10-09-340.
+@ref [2] V. Havlíček et al., "Supervised learning with quantum-enhanced feature spaces," Nature, vol. 567, pp. 209-212, 2019. doi: 10.1038/s41586-019-0980-2.
+@ref [3] M. Cerezo et al., "Variational quantum algorithms," Nature Reviews Physics, vol. 3, pp. 625-644, 2021. doi: 10.1038/s42254-021-00348-9.
+@ref [4] V. Bergholm et al., "PennyLane: Automatic differentiation of hybrid quantum-classical computations," arXiv:1811.04968, 2018.
+@ref [5] Y. LeCun, L. Bottou, Y. Bengio, and P. Haffner, "Gradient-based learning applied to document recognition," Proc. IEEE, vol. 86, no. 11, pp. 2278-2324, 1998. doi: 10.1109/5.726791.
+@ref [6] P. A. Ivanov, E. S. Kyoseva, and N. V. Vitanov, "Engineering of arbitrary U(N) transformations by quantum Householder reflections," Phys. Rev. A, vol. 74, art. 022323, 2006. doi: 10.1103/PhysRevA.74.022323.
+@ref [7] A. W. Cross, L. S. Bishop, J. A. Smolin, and J. M. Gambetta, "Open quantum assembly language," arXiv:1707.03429, 2017.
+@ref [8] A. Krizhevsky, "Learning multiple layers of features from tiny images," Technical report, University of Toronto, 2009.
+@ref [9] K. He, X. Zhang, S. Ren, and J. Sun, "Deep residual learning for image recognition," Proc. IEEE Conf. Comput. Vis. Pattern Recognit., pp. 770-778, 2016. doi: 10.1109/CVPR.2016.90.

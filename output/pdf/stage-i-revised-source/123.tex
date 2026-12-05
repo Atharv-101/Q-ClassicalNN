@@ -1,0 +1,52 @@
+\documentclass[12pt, oneside, a4paper]{report}
+\usepackage{compreport}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+%-----------------------------------------------------------------------------------
+\begin{document}
+%---------------------------------------------------------------------------------
+\include{Title/titlepage} 
+\include{Certi/certificate}
+\include{Ack/acknowledgement} 
+\include{Abs/abstract}	 %---------------------------------------------------------------------------------
+\renewcommand{\baselinestretch}{1.5}
+\setlength{\textheight}{9.0 in} \setlength{\textwidth}{6in}
+\pagenumbering{roman}
+\tableofcontents
+\cleardoublepage \addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+% ---------------------------------------------------------------------------------
+\cleardoublepage \pagenumbering{arabic}
+\pagestyle{fancy}
+%\lhead{\includegraphics[scale=0.4] 
+%{Certi/111.png} \small \textbf{MCOERC, % Nashik}}
+%\chead{}
+\lhead{}
+\chead{}
+\rhead{\small \textbf{\textbf{Q-ClassicalNN: A Hybrid Quantum-Classical Neural Network}}}
+\lfoot{\small \textbf {MCOERC, Nashik, Department of AI \& DS Engineering}}
+\cfoot{}
+\rfoot{\thepage}
+\renewcommand{\headrulewidth}{.1pt}
+\renewcommand{\footrulewidth}{.3pt}
+\justifying
+\begin{spacing}{1.5}
+% ---------------------------------------------------------------------------------
+\include{Ch1/chapter1} 
+\include{Ch2/chapter2}
+\include{Ch3/chapter3}
+\include{Ch4/chapter4}
+\include{Ch5/chapter5}
+\include{Ch6/chapter6}
+\include{Ch7/chapter7}
+\include{Ch8/chapter8}
+\include{Ch9/chapter9}
+\include{Ch10/Conclusion}
+\addcontentsline{toc}{chapter}{References}
+\include{Ref/References}
+\addcontentsline{toc}{chapter}{Appendix}
+\include{app/Appendix}
+% ---------------------------------------------------------------------------------
+\end{spacing}
+\end{document}
