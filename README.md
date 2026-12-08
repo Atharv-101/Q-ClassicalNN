@@ -1,30 +1,206 @@
 # Q-ClassicalNN
 
-Q-ClassicalNN is a final-year AI & Data Science Engineering project at Matoshri College of Engineering and Research Centre, Nashik. It compares a hybrid quantum-classical neural network and a classical multilayer perceptron on handwritten MNIST digits 0 and 1.
+Q-ClassicalNN is a final-year AI and Data Science project at Matoshri College of Engineering and Research Centre, Nashik. It classifies handwritten digits and color photos. The web lab lets you compare a classical model with a hybrid model that uses a small quantum circuit followed by a classical output layer.
 
-## Transfer-learning redesign based on Mari et al.
+**[Run the project](#run-from-github)** · **[Try the live demo](#open-the-live-preview)** · **[Learn how it works](#how-the-project-works)** · **[Read the results](#saved-results)**
 
-[Mari et al. (2020), *Transfer learning in hybrid classical-quantum neural networks*](https://doi.org/10.22331/q-2020-10-09-340) uses an ImageNet-pretrained ResNet-18 to extract 512 features. Its dressed classifier compresses them to four values, encodes them with Hadamard and Y-rotation gates, applies trainable Y rotations and CNOT entanglers, and sends four Pauli-Z expectations into a classical output layer. The CIFAR-10 examples use cats versus dogs and planes versus cars.
+## Run from GitHub
 
-The project reproduces this architecture pattern in `transfer_experiment.py`. It uses a frozen ResNet-18, the paper's five- and four-layer circuit depths for the two binary tasks, and a five-layer extension with ten outputs. It also evaluates a classical four-unit control with the same frozen features and data splits. The existing amplitude-reflection models use direct pixel features and remain available as separate experiments.
+Use a desktop or laptop running Windows, macOS, or Linux with a supported Python and PyTorch build. You’ll need a terminal, a modern browser, and internet access for the initial dependency, dataset, and pretrained-weight downloads. A CPU works for the local demo. This setup was verified with the project’s Python 3.10 environment on macOS. Windows and Linux use the commands below and were not tested here.
 
-```sh
+### 1. Get the project
+
+With Git installed, open a terminal and run:
+
+```text
+git clone https://github.com/Atharv-101/Q-ClassicalNN.git
+cd Q-ClassicalNN
+```
+
+You can also open the [GitHub repository](https://github.com/Atharv-101/Q-ClassicalNN), choose **Code → Download ZIP**, extract it, and open a terminal inside the extracted folder. Run the remaining commands in the folder that contains `README.md`, `requirements.txt`, and `qclassicalnn/`. The repository includes the saved demo checkpoints under `results/`.
+
+### 2. Create an environment and install the libraries
+
+A virtual environment keeps the project’s Python packages together. The commands below call its Python directly, so you can use them without activating the environment.
+
+**Windows (PowerShell)**
+
+```powershell
+py -3.10 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+**macOS / Linux (Terminal)**
+
+```bash
+python3.10 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+If your Python 3.10 installation is named `python3` or `python`, use that executable for the environment creation command. A package installation error about available builds typically requires checking the installed Python version and whether the package supports your operating system and processor.
+
+### 3. Download the demo data and ResNet-18 weights
+
+Run the matching command once. This downloads the MNIST and CIFAR-10 files into `data/` and caches the ResNet-18 weights under `data/torch-hub/`. It uses the original dataset loaders and performs no training.
+
+**Windows (PowerShell)**
+
+```powershell
+.\.venv\Scripts\python.exe -c "from pathlib import Path; from torchvision.datasets import MNIST, CIFAR10; from qclassicalnn.transfer_experiment import feature_extractor; MNIST('data', train=False, download=True); CIFAR10('data', train=False, download=True); feature_extractor(Path('data/torch-hub'))"
+```
+
+**macOS / Linux (Terminal)**
+
+```bash
+.venv/bin/python -c "from pathlib import Path; from torchvision.datasets import MNIST, CIFAR10; from qclassicalnn.transfer_experiment import feature_extractor; MNIST('data', train=False, download=True); CIFAR10('data', train=False, download=True); feature_extractor(Path('data/torch-hub'))"
+```
+
+### 4. Start the local server
+
+**Windows (PowerShell)**
+
+```powershell
+.\.venv\Scripts\python.exe -m qclassicalnn.webapp
+```
+
+**macOS / Linux (Terminal)**
+
+```bash
+.venv/bin/python -m qclassicalnn.webapp
+```
+
+Wait for `Local dashboard: http://127.0.0.1:8765`. Keep the terminal open while you use the app. Press **Ctrl+C** in that terminal to stop it.
+
+## Open the live preview
+
+The links work in a browser on the machine where you started the server.
+
+| Page | What to try |
+| --- | --- |
+| [Digit Lab](http://127.0.0.1:8765/) | Pick a digit and compare the dataset label with the model prediction. Switch between exact inference and 1,024 simulated measurements. |
+| [Quantum vs. CNN](http://127.0.0.1:8765/compare) | Compare predictions on the same digit and review saved accuracy, inference timings, and confusion matrices. |
+| [Classify a photo](http://127.0.0.1:8765/?dataset=cifar10#upload-photo) | Keep **All ten classes** selected. Choose a JPEG, PNG, or WebP up to 8 MB and click **Classify image**. |
+
+For a classroom demo, save this [sample truck image](docs/images/demo-truck.png) and upload it. In the captured run, the original quantum, classical, and wide quantum heads all predicted **truck**. The bars show each model’s score for every label. Photos of objects outside the selected task’s classes still receive a prediction from those classes.
+
+![Live upload result with the truck preview, predictions from all three models, and class probability bars](docs/images/photo-upload-result.png)
+
+### If the preview does not open
+
+- **Connection refused:** Check that the Python server is still running. If port 8765 is in use, add `--port 8766` to the start command and use `http://127.0.0.1:8766/`.
+- **Missing checkpoint:** Run from the extracted or cloned project folder and check that `results/quantum_reflections_full/quantum.pt` and its `metrics.json` are present. The comparison and photo lab also use `results/cnn_comparison/` and `results/transfer_learning/`.
+- **CIFAR-10 or its models unavailable:** Complete the downloads in step 3 and check that `results/transfer_learning/` came with the download. Then reload the page.
+- **Image could not be opened:** Try a JPEG, PNG, or WebP file smaller than 8 MB.
+
+## How the project works
+
+### Data and training
+
+The project uses **MNIST**, which contains labeled 28 × 28 grayscale digit images, and **CIFAR-10**, which contains labeled 32 × 32 RGB photos. The following examples are from the CIFAR-10 test set. From left to right they show an airplane, automobile, cat, dog, and truck. The original pixels are enlarged for display.
+
+![Five examples from the CIFAR-10 test set](docs/images/cifar10-test-photos.png)
+
+An image is stored as numbers. A **label** is the correct answer for a training or test image. During **training**, the model predicts labels for groups of images called batches. A **loss** measures prediction error, and an optimizer uses gradients from **backpropagation** to adjust the model’s trainable weights. The validation set helps choose a checkpoint. A separate test set measures its performance on held-out images.
+
+```mermaid
+flowchart LR
+    A[Labeled images] --> B[Training set]
+    A --> C[Validation set]
+    A --> D[Test set]
+    B --> E[Learn model weights]
+    E --> F[Choose and save a checkpoint]
+    C --> F
+    F --> G[Measure test accuracy]
+    D --> G
+```
+
+### What happens after a photo upload?
+
+Once the model is trained, making a new prediction is called **inference**. The browser center-crops and resizes the photo to 32 × 32 RGB pixels. It sends the pixel array to the local Python server. ResNet-18 converts the image into **512 features**, numbers that describe patterns in the image. The heads use the same features to predict a label.
+
+```mermaid
+flowchart LR
+    A[Upload or choose a sample] --> B[32 × 32 RGB pixels]
+    B --> C[ResNet-18 produces 512 features]
+    C --> D[Classical head]
+    C --> E[Four-qubit quantum head]
+    C --> F[Wide quantum head on ten-class task]
+    D --> G[Labels and class scores]
+    E --> G
+    F --> G
+    G --> H[Dashboard preview and results]
+```
+
+**Transfer learning** means we reuse ResNet-18’s pretrained ability to find image patterns. Its weights stay frozen while we train the classifier heads. The **classical head** uses regular PyTorch layers. The **quantum head** first turns the 512 features into four angles, processes them in a simulator, then passes four measurement values to a classical output layer. The **wide quantum head** uses eight groups of four angles with the same circuit, giving the output layer 32 measurement values.
+
+### Where is the quantum circuit?
+
+A **qubit** is a unit of quantum information. A **gate** changes the qubit’s state. The CIFAR-10 circuit uses Hadamard gates and Y rotations to encode the input, followed by trainable Y rotations and CNOT gates to process the qubits jointly. The final **Pauli-Z expectation** for each qubit describes the balance of 0 and 1 outcomes. A classical layer converts those four values into class scores.
+
+```mermaid
+flowchart LR
+    A[Four feature angles] --> B[Hadamard and Y rotations]
+    B --> C[Trainable Y rotations and CNOT gates]
+    C --> D[Four Pauli-Z expectation values]
+    D --> E[Classical output layer]
+```
+
+The **MNIST reflection model** is a separate design. It turns digit pixels into the amplitudes of an eight-qubit state, applies trainable reflections, and adds the resulting basis probabilities into ten digit scores. The simulator computes the quantum operations on a classical CPU. The optional IBM Quantum workflow below covers physical execution.
+
+## Technologies and files
+
+| What we used | Role in the project |
+| --- | --- |
+| Python and PyTorch | Define models, train weights, evaluate predictions, and serve the API. |
+| torchvision | Load MNIST and CIFAR-10 and provide pretrained ResNet-18. |
+| PennyLane | Define quantum gates and measurements and connect simulated circuits to PyTorch. |
+| HTML, CSS, and JavaScript | Build the dashboard, handle uploads, and show predictions. |
+| Checkpoints, JSON, and CSV | Store model weights, evaluation metrics, and epoch-by-epoch training history. |
+
+| Path | Where to start reading |
+| --- | --- |
+| [qclassicalnn/webapp.py](qclassicalnn/webapp.py) | Dashboard routes, comparison API, and upload request handling |
+| [qclassicalnn/web/transfer.js](qclassicalnn/web/transfer.js) | Browser crop and resize, upload, and rendering the result |
+| [qclassicalnn/transfer_web.py](qclassicalnn/transfer_web.py) | Loads the saved CIFAR-10 heads and runs predictions |
+| [qclassicalnn/transfer_experiment.py](qclassicalnn/transfer_experiment.py) | ResNet-18 features, four-qubit circuit, classical control, and training |
+| [qclassicalnn/wide_transfer.py](qclassicalnn/wide_transfer.py) | Wide head with eight feature groups |
+| [qclassicalnn/quantum_reflections.py](qclassicalnn/quantum_reflections.py) | Eight-qubit MNIST reflection classifier |
+| [qclassicalnn/cnn_comparison.py](qclassicalnn/cnn_comparison.py) | Classical CNN and the MNIST accuracy and timing benchmark |
+| [results/](results/) | Saved checkpoints and measurements |
+| [tests/](tests/) | Automated tests for the models and readout |
+
+## Saved results
+
+| Experiment | Hybrid result | Classical result |
+| --- | --- | --- |
+| MNIST accuracy, 10,000 test images | 88.96% reflection simulator | 98.26% CNN |
+| MNIST median inference time, one CPU thread | 49.1 ms per test set | 336.3 ms per test set |
+| CIFAR-10 ten-class accuracy, 2,000 test images | 36.10% original head, 77.25% wide head | 63.05% classical control |
+
+The MNIST timing covers forward inference and label selection on preloaded batches. It reflects these two implementations and the benchmark machine. The CIFAR-10 wide head used more trainable parameters and a different training schedule. [MNIST metrics](results/cnn_comparison/metrics.json) · [CIFAR-10 metrics](results/transfer_learning/metrics.json) · [Wide head metrics](results/transfer_learning/wide_metrics.json)
+
+![MNIST dashboard screenshot comparing quantum reflection and CNN test accuracy, macro F1, and CPU timings](docs/images/mnist-dashboard.png)
+
+## Optional training and experiments
+
+Activate the environment for the shorter commands in this section. On macOS or Linux use `source .venv/bin/activate`. On PowerShell you can use `.\.venv\Scripts\Activate.ps1` or substitute `.\.venv\Scripts\python.exe` for `python` if activation is disabled. The training commands write model files and reports to their default results folders unless an output directory is supplied.
+
+```bash
+# Reproduce the full MNIST reflection model and benchmark it against the CNN.
+python -m qclassicalnn.accuracy_experiment --full-mnist
+python -m qclassicalnn.cnn_comparison
+
+# Train the original classical and quantum transfer heads, then the wide head.
 python -m qclassicalnn.transfer_experiment train
-python -m qclassicalnn.transfer_experiment predict \
-  --checkpoint results/transfer_learning/all-classes-quantum.pt --index 0
-```
-
-By default, the experiment uses 250 training, 100 validation, and 200 test images per class, with inputs resized to 96 × 96 and normalized with the pretrained weights' ImageNet statistics. The feature extractor stays frozen while the classifier head is trained on cached features. Pass `--full` to use the whole official dataset outside the validation split, or select a single task with `--task cats-dogs`, `--task planes-cars`, or `--task all-classes`. Checkpoints, reports, and training history are saved in `results/transfer_learning/`. Predictions and benchmarks use a simulator. Dataset sizes, preprocessing and optimizer settings differ from the paper's experiments.
-
-To use the browser demo, run `python -m qclassicalnn.webapp` and pick **CIFAR-10 photos** in the [Digit Lab](http://127.0.0.1:8765/?dataset=cifar10). Choose a task, browse labeled test photos, or upload a JPEG, PNG, or WebP of up to 8 MB. The browser center-crops uploads and sends only 32 × 32 RGB pixels to the local server. The models always predict one of the selected task's classes. The lab shows class probabilities and confusion matrices and can export the selected image's OpenQASM circuits and decoder parameters.
-
-The ten-class view also includes a wider quantum head. It uses eight groups of features and reuses the same four-qubit circuit for each group, yielding 32 measured values for the decoder. On the original 2,000-image test split it scored 77.25% versus 36.10% for the original quantum head and 63.05% for the original classical control. The wider model uses more trainable parameters and a different training schedule. The comparison measures the change in this project on an exact simulator.
-
-```sh
 python -m qclassicalnn.wide_transfer
+
+# Run the automated checks.
+python -m unittest discover -s tests -v
 ```
 
-This command uses the train, validation, and test sizes recorded by the ten-class transfer run. It saves its own checkpoint, metrics, and training history alongside the original transfer artifacts.
+The CIFAR-10 transfer run defaults to 250 training, 100 validation, and 200 test images per class. The encoder uses 96 × 96 ResNet inputs internally. Use `--full` for the official splits outside validation, or `--task cats-dogs`, `--task planes-cars`, or `--task all-classes` for an individual task. The architecture follows the approach of Mari et al. and extends it to the ten-class and wide-head experiments. [Base paper](https://doi.org/10.22331/q-2020-10-09-340)
 
 ## CIFAR-10 color-image experiment
 
@@ -105,32 +281,7 @@ Training uses exact simulation and classical backpropagation. The optional finit
 
 Run the circuit tests with `python -m unittest discover -s tests -v`.
 
-### Open the web dashboard
-
-```sh
-source .venv/bin/activate
-python -m qclassicalnn.webapp
-```
-
-Open [the local dashboard](http://127.0.0.1:8765). Choose a digit or cycle through its samples, then run exact or 1,024-shot inference. The dashboard displays the true and predicted labels, all ten class probabilities, the pooled input, and a downloadable OpenQASM circuit for the selected image. The benchmark section reads the saved accuracy, macro F1, and confusion matrices for the quantum and classical runs.
-
-The dashboard loads the full-data checkpoint and metrics from `results/quantum_reflections_full/` by default. Restart it after retraining to load new results. Use `--results-dir` for a different saved run or `--port` to choose another local port.
-
-### Compare the quantum model with a classical CNN
-
-Open [Quantum vs. CNN](http://127.0.0.1:8765/compare) from the dashboard. Both saved models classify the same selected image live. The page shows class probabilities, test accuracy, macro F1, and confusion matrices.
-
-The comparison uses the full-data quantum checkpoint and a two-layer PyTorch CNN. Both models used the same 55,000 training images and 5,000 validation images and were tested on all 10,000 official MNIST test images. The CNN trained for five epochs. The quantum checkpoint came from the 24-epoch run. Each checkpoint was chosen by validation accuracy. The timing compares exact quantum statevector simulation and classical CNN inference on a single CPU thread using preloaded batches of 128 images, one warm-up pass per model, and the median of seven measured passes. These are CPU measurements.
-
-Regenerate the saved comparison and CNN checkpoint with:
-
-```sh
-python -m qclassicalnn.cnn_comparison
-```
-
-This saves the report, CNN checkpoint, and training history under `results/cnn_comparison/`. Restart the dashboard after rerunning the benchmark.
-
-## Architecture
+## Original Stage I architecture
 
 The hybrid model flattens each 28 × 28 image and maps the 784 pixels to four features with a linear layer and tanh. It scales the features by π/2 and encodes them with Y rotations on four qubits. Two circuit layers apply RY and RZ rotations and a ring of CNOT gates. Four Pauli-Z expectation values feed a linear classifier with two output scores. PennyLane runs the circuit on its local `default.qubit` simulator and PyTorch trains the full model by backpropagation.
 
@@ -160,7 +311,7 @@ Both models use the first 1,000 examples per class from the official training sp
 
 Without `--report-dir`, the command writes the original CSV format to `results/repeated_experiments.csv`. Inference timing in the Stage I report covers model execution and argmax on preloaded CPU tensors. Timings vary by host and exclude data loading. The paper’s single-run timing uses the separate checkpoint comparison below.
 
-## Train and evaluate the checkpoints
+## Train and evaluate the original binary checkpoints
 
 ```sh
 python -m qclassicalnn.train
@@ -170,10 +321,6 @@ python -m qclassicalnn.compare_models
 ```
 
 The training commands save both checkpoints under `models/`. Evaluation prints a per-class report and writes `results/confusion_matrix02.png`. The comparison loads both checkpoints and writes `results/model_comparison02.csv`.
-
-## Interpretation
-
-Across the three documented runs, the hybrid and classical models reach approximately 99.93% and 99.87% mean accuracy, respectively. The test task is limited to two classes and both models perform near the accuracy ceiling. Their architectures and learning rates differ, so a four-feature classical control would be needed to isolate the quantum layer’s effect. These results establish feasibility on a local simulator. Physical quantum hardware and additional datasets are future work.
 
 ## Team
 

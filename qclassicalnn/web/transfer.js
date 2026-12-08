@@ -11,6 +11,8 @@ let variants = 1;
 let requestId = 0;
 let uploadId = 0;
 let uploadedPixels = null;
+let selectedPixels = null;
+let uploadedName = "";
 const percentage = (value) => value.toFixed(2) + "%";
 
 function element(tag, text, css) {
@@ -124,6 +126,7 @@ async function showSample() {
   get("export-circuit").disabled = true;
   showError("sample-error");
   get("true-class").textContent = "—";
+  get("image-source").textContent = uploadedPixels ? "PHOTO" : "TEST INDEX";
   get("image-index").textContent = "—";
   get("image").getContext("2d").clearRect(0, 0, 32, 32);
   get("distribution").replaceChildren();
@@ -138,7 +141,7 @@ async function showSample() {
     get("image").setAttribute("aria-label", sample.label === null
       ? "Uploaded photograph" : "CIFAR-10 " + sample.label + ", test index " + sample.index);
     get("true-class").textContent = sample.label ?? "Unknown";
-    get("image-index").textContent = sample.index ?? "Upload";
+    get("image-index").textContent = sample.index ?? uploadedName;
     for (const name of names) get(name + "-prediction").textContent = sample.predictions[name].label;
     renderProbabilities(tasks[task].classes, sample.predictions);
     get("export-circuit").disabled = false;
@@ -176,10 +179,15 @@ function selectTask() {
 }
 
 async function rgbPixels(file) {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
-    throw new Error("Choose a JPEG, PNG, or WebP image under 8 MB.");
+  if (file.size > 8 * 1024 * 1024) {
+    throw new Error("Choose an image up to 8 MB.");
   }
-  const bitmap = await createImageBitmap(file);
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error("This image could not be opened. Try a JPEG, PNG, or WebP file.");
+  }
   try {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 32;
@@ -201,30 +209,38 @@ async function rgbPixels(file) {
 get("task").disabled = true;
 get("task").addEventListener("change", selectTask);
 get("label").addEventListener("change", () => {
-  uploadId++;
   uploadedPixels = null;
   variant = 0;
   showSample();
 });
 get("next").addEventListener("click", () => {
-  uploadId++;
   variant = uploadedPixels ? 0 : (variant + 1) % variants;
   uploadedPixels = null;
   showSample();
 });
 get("upload").addEventListener("change", async (event) => {
   const file = event.target.files[0];
-  event.target.value = "";
-  if (!file) return;
   const id = ++uploadId;
+  selectedPixels = null;
+  get("classify").disabled = true;
+  get("upload-status").textContent = "";
+  showError("upload-error");
+  if (!file) return;
   try {
     const pixels = await rgbPixels(file);
     if (id !== uploadId) return;
-    uploadedPixels = pixels;
-    showSample();
+    selectedPixels = pixels;
+    get("classify").disabled = false;
+    get("upload-status").textContent = "Ready to classify " + file.name;
   } catch (error) {
-    if (id === uploadId) showError("sample-error", error.message);
+    if (id === uploadId) showError("upload-error", error.message);
   }
+});
+get("classify").addEventListener("click", () => {
+  if (!selectedPixels) return;
+  uploadedPixels = selectedPixels;
+  uploadedName = get("upload").files[0].name;
+  showSample();
 });
 get("export-circuit").addEventListener("click", async () => {
   const task = get("task").value;
@@ -255,6 +271,10 @@ fetchJSON("/api/transfer").then((report) => {
     get("task").append(option);
   }
   get("task").disabled = false;
+  if (location.hash === "#upload-photo" && tasks["all-classes"]) {
+    get("task").value = "all-classes";
+  }
   get("content").hidden = false;
+  if (location.hash === "#upload-photo") get("upload-photo").scrollIntoView();
   selectTask();
 }).catch((error) => showError("load-error", error.message));

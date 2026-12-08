@@ -87,8 +87,9 @@
 
 .wide { --model: #b24f24; --model-rgb: 178 79 36; }
 .transfer-lab .sample-controls { flex-wrap: wrap; }
-.upload-button { cursor: pointer; }
-.upload-button:has(+ input:focus-visible) { outline: 3px solid #9274ff; outline-offset: 3px; }
+#upload-photo { margin-bottom: 12px; scroll-margin-top: 80px; }
+#upload-photo input { max-width: 100%; }
+#image-index { overflow-wrap: anywhere; }
 .transfer-lab .protocol p + p { margin-top: 10px; }
 .transfer-lab .matrix-table th abbr { text-decoration: none; }
 .transfer-lab .matrix-table th { overflow: hidden; text-overflow: ellipsis; }

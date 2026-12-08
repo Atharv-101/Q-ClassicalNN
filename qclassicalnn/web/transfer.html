@@ -56,15 +56,23 @@
           <div class="sample-controls">
             <label class="field" for="label">True class<select id="label"></select></label>
             <button id="next" type="button" class="button secondary">Next photo</button>
-            <label for="upload" class="button secondary upload-button">Upload photo</label>
-            <input id="upload" type="file" class="sr-only" accept="image/png,image/jpeg,image/webp">
           </div>
+        </div>
+        <div class="protocol" id="upload-photo">
+          <h3>Classify your photo</h3>
+          <p id="upload-help">Choose an image up to 8 MB. The models predict one of the classes in the selected task, even when the photo shows something else.</p>
+          <div class="sample-controls">
+            <input id="upload" type="file" accept="image/*" aria-label="Choose a photo" aria-describedby="upload-help">
+            <button id="classify" type="button" class="button secondary" disabled>Classify image</button>
+          </div>
+          <p id="upload-status" role="status"></p>
+          <p id="upload-error" role="alert" class="message" hidden></p>
         </div>
         <div class="live-board">
           <div class="shared-sample">
             <canvas id="image" width="32" height="32" role="img" aria-label="CIFAR-10 photograph"></canvas>
             <div><span class="micro">TRUE CLASS</span><strong id="true-class">—</strong></div>
-            <div><span class="micro">TEST INDEX</span><strong id="image-index">—</strong></div>
+            <div><span class="micro" id="image-source">TEST INDEX</span><strong id="image-index">—</strong></div>
           </div>
           <div class="live-output">
             <div class="prediction-pair" id="transfer-predictions" aria-live="polite">
