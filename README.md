@@ -41,23 +41,7 @@ python3.10 -m venv .venv
 
 If your Python 3.10 installation is named `python3` or `python`, use that executable for the environment creation command. A package installation error about available builds typically requires checking the installed Python version and whether the package supports your operating system and processor.
 
-### 3. Download the demo data and ResNet-18 weights
-
-Run the matching command once. This downloads the MNIST and CIFAR-10 files into `data/` and caches the ResNet-18 weights under `data/torch-hub/`. It uses the original dataset loaders and performs no training.
-
-**Windows (PowerShell)**
-
-```powershell
-.\.venv\Scripts\python.exe -c "from pathlib import Path; from torchvision.datasets import MNIST, CIFAR10; from qclassicalnn.transfer_experiment import feature_extractor; MNIST('data', train=False, download=True); CIFAR10('data', train=False, download=True); feature_extractor(Path('data/torch-hub'))"
-```
-
-**macOS / Linux (Terminal)**
-
-```bash
-.venv/bin/python -c "from pathlib import Path; from torchvision.datasets import MNIST, CIFAR10; from qclassicalnn.transfer_experiment import feature_extractor; MNIST('data', train=False, download=True); CIFAR10('data', train=False, download=True); feature_extractor(Path('data/torch-hub'))"
-```
-
-### 4. Start the local server
+### 3. Start the local server
 
 **Windows (PowerShell)**
 
@@ -71,7 +55,7 @@ Run the matching command once. This downloads the MNIST and CIFAR-10 files into 
 .venv/bin/python -m qclassicalnn.webapp
 ```
 
-Wait for `Local dashboard: http://127.0.0.1:8765`. Keep the terminal open while you use the app. Press **Ctrl+C** in that terminal to stop it.
+Wait for `Local dashboard: http://127.0.0.1:8765`. Keep the terminal open while you use the app. Press **Ctrl+C** in that terminal to stop it. On a fresh install, the server downloads MNIST before it starts. The first visit to **CIFAR-10 photos** downloads the photo dataset and pretrained ResNet-18 weights. Keep the internet connection on and wait for the task selector to appear. Downloads are cached in `data/`; the saved classifiers are loaded from the repository, so no training is needed.
 
 ## Open the live preview
 
@@ -91,7 +75,8 @@ For a classroom demo, save this [sample truck image](docs/images/demo-truck.png)
 
 - **Connection refused:** Check that the Python server is still running. If port 8765 is in use, add `--port 8766` to the start command and use `http://127.0.0.1:8766/`.
 - **Missing checkpoint:** Run from the extracted or cloned project folder and check that `results/quantum_reflections_full/quantum.pt` and its `metrics.json` are present. The comparison and photo lab also use `results/cnn_comparison/` and `results/transfer_learning/`.
-- **CIFAR-10 or its models unavailable:** Complete the downloads in step 3 and check that `results/transfer_learning/` came with the download. Then reload the page.
+- **CIFAR-10 setup fails:** Check the internet connection and that the project’s `data/` folder is writable. The server terminal shows the underlying download error. Reload the page after fixing it. If the error mentions checkpoints, check that `results/transfer_learning/` came with the download.
+- **Blank digit controls:** Start the Python server and open its printed localhost address in a current browser with JavaScript enabled. Open the dashboard through that address instead of opening an HTML file directly.
 - **Image could not be opened:** Try a JPEG, PNG, or WebP file smaller than 8 MB.
 
 ## How the project works

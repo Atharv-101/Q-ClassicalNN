@@ -19,17 +19,33 @@ IMAGE_SIDE = 32
 IMAGE_BYTES = IMAGE_SIDE ** 2 * 3
 
 
+class TransferSetupError(RuntimeError):
+    """A data or weights setup failure with a message suitable for the dashboard."""
+
+
 class TransferDemo:
     def __init__(self, data_dir, results_dir):
         self.results_dir = results_dir
         self.report = json.loads((results_dir / "metrics.json").read_text(encoding="utf-8"))
-        self.dataset = CIFAR10(data_dir, train=False, download=False)
+        try:
+            self.dataset = CIFAR10(data_dir, train=False, download=True)
+        except (OSError, RuntimeError) as exc:
+            raise TransferSetupError(
+                "Could not prepare CIFAR-10. Check your internet connection and that "
+                "the data folder is writable, then reload this page."
+            ) from exc
         targets = torch.as_tensor(self.dataset.targets)
         self.gallery = {
             name: (targets == index).nonzero(as_tuple=True)[0][:12].tolist()
             for index, name in enumerate(self.dataset.classes)
         }
-        self.backbone = feature_extractor(Path(data_dir) / "torch-hub")
+        try:
+            self.backbone = feature_extractor(Path(data_dir) / "torch-hub")
+        except (OSError, RuntimeError) as exc:
+            raise TransferSetupError(
+                "Could not load the pretrained ResNet-18 weights. Check your internet "
+                "connection and that the data folder is writable, then reload this page."
+            ) from exc
         self.heads = {}
         self.configure_wide_model()
 

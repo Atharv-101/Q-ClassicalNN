@@ -234,6 +234,7 @@ async function showBenchmark() {
   }
 }
 
+byId("startup-status").hidden = true;
 showSample(true);
 showBenchmark();
 

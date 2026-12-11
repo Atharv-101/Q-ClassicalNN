@@ -184,7 +184,7 @@ class DigitDashboard:
 
 
     def handle_transfer(self, handler, url, pixels=None):
-        from qclassicalnn.transfer_web import TransferDemo
+        from qclassicalnn.transfer_web import TransferDemo, TransferSetupError
 
         try:
             if self.transfer is None:
@@ -207,9 +207,14 @@ class DigitDashboard:
                 handler.json_response(self.transfer.predict(task, label, variant))
         except ValueError as exc:
             handler.json_response({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
-        except (OSError, RuntimeError):
+        except TransferSetupError as exc:
+            handler.log_error("Transfer setup failed: %s", exc.__cause__)
+            handler.json_response({"error": str(exc)}, HTTPStatus.SERVICE_UNAVAILABLE)
+        except (OSError, RuntimeError) as exc:
+            handler.log_error("Transfer models unavailable: %s", exc)
             handler.json_response({
-                "error": "The saved transfer models or CIFAR-10 inputs are unavailable."
+                "error": "The saved transfer checkpoints or metrics could not be loaded. "
+                         "Check that results/transfer_learning was included in the GitHub download."
             }, HTTPStatus.SERVICE_UNAVAILABLE)
 
 

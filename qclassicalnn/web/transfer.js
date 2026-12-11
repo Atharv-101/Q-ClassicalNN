@@ -277,4 +277,5 @@ fetchJSON("/api/transfer").then((report) => {
   get("content").hidden = false;
   if (location.hash === "#upload-photo") get("upload-photo").scrollIntoView();
   selectTask();
-}).catch((error) => showError("load-error", error.message));
+}).catch((error) => showError("load-error", error.message))
+  .finally(() => { get("load-status").hidden = true; });
