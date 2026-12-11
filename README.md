@@ -55,7 +55,7 @@ If your Python 3.10 installation is named `python3` or `python`, use that execut
 .venv/bin/python -m qclassicalnn.webapp
 ```
 
-Wait for `Local dashboard: http://127.0.0.1:8765`. Keep the terminal open while you use the app. Press **Ctrl+C** in that terminal to stop it. On a fresh install, the server downloads MNIST before it starts. The first visit to **CIFAR-10 photos** downloads the photo dataset and pretrained ResNet-18 weights. Keep the internet connection on and wait for the task selector to appear. Downloads are cached in `data/`; the saved classifiers are loaded from the repository, so no training is needed.
+Wait for `Local dashboard: http://127.0.0.1:8765`. Keep the terminal open while you use the app. Press **Ctrl+C** in that terminal to stop it. On a fresh install, the server downloads MNIST before it starts. The **CIFAR-10 photos** page uses a bundled gallery of 120 test images and their precomputed ResNet-18 features. Browsing these photos and exporting their circuits works without downloading CIFAR-10 or ResNet-18. Your first personal photo upload downloads and caches the pretrained ResNet-18 weights if needed. Downloads are cached in `data/`; the saved classifiers are loaded from the repository, so no training is needed.
 
 ## Open the live preview
 
@@ -75,7 +75,7 @@ For a classroom demo, save this [sample truck image](docs/images/demo-truck.png)
 
 - **Connection refused:** Check that the Python server is still running. If port 8765 is in use, add `--port 8766` to the start command and use `http://127.0.0.1:8766/`.
 - **Missing checkpoint:** Run from the extracted or cloned project folder and check that `results/quantum_reflections_full/quantum.pt` and its `metrics.json` are present. The comparison and photo lab also use `results/cnn_comparison/` and `results/transfer_learning/`.
-- **CIFAR-10 setup fails:** Check the internet connection and that the project’s `data/` folder is writable. The server terminal shows the underlying download error. Reload the page after fixing it. If the error mentions checkpoints, check that `results/transfer_learning/` came with the download.
+- **Photo upload fails while loading ResNet-18:** Check the internet connection and that the project’s `data/` folder is writable. The server terminal shows the underlying download error. Reload the page after fixing it. If the error mentions checkpoints, check that `results/transfer_learning/` came with the download.
 - **Blank digit controls:** Start the Python server and open its printed localhost address in a current browser with JavaScript enabled. Open the dashboard through that address instead of opening an HTML file directly.
 - **Image could not be opened:** Try a JPEG, PNG, or WebP file smaller than 8 MB.
 

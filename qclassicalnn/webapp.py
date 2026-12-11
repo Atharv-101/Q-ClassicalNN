@@ -197,9 +197,10 @@ class DigitDashboard:
             label = query.get("label", ["cat"])[0]
             variant = int(query.get("variant", ["0"])[0])
             if url.path == "/api/transfer/circuit":
+                features = None
                 if pixels is None:
-                    pixels, _ = self.transfer.sample(task, label, variant)
-                handler.respond(self.transfer.circuit_archive(task, pixels),
+                    pixels, _, features = self.transfer.sample(task, label, variant)
+                handler.respond(self.transfer.circuit_archive(task, pixels, features=features),
                                 "application/zip", filename=f"{task}-circuits.zip")
             elif pixels is not None:
                 handler.json_response(self.transfer.classify(task, pixels))

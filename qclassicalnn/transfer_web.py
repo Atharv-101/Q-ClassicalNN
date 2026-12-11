@@ -7,7 +7,6 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 import pennylane as qml
 import torch
-from torchvision.datasets import CIFAR10
 
 from qclassicalnn.cnn_comparison import checkpoint_hash
 from qclassicalnn.transfer_experiment import (
@@ -27,25 +26,10 @@ class TransferDemo:
     def __init__(self, data_dir, results_dir):
         self.results_dir = results_dir
         self.report = json.loads((results_dir / "metrics.json").read_text(encoding="utf-8"))
-        try:
-            self.dataset = CIFAR10(data_dir, train=False, download=True)
-        except (OSError, RuntimeError) as exc:
-            raise TransferSetupError(
-                "Could not prepare CIFAR-10. Check your internet connection and that "
-                "the data folder is writable, then reload this page."
-            ) from exc
-        targets = torch.as_tensor(self.dataset.targets)
-        self.gallery = {
-            name: (targets == index).nonzero(as_tuple=True)[0][:12].tolist()
-            for index, name in enumerate(self.dataset.classes)
-        }
-        try:
-            self.backbone = feature_extractor(Path(data_dir) / "torch-hub")
-        except (OSError, RuntimeError) as exc:
-            raise TransferSetupError(
-                "Could not load the pretrained ResNet-18 weights. Check your internet "
-                "connection and that the data folder is writable, then reload this page."
-            ) from exc
+        self.gallery = torch.load(results_dir / "demo_gallery.pt", map_location="cpu", weights_only=True)
+        self.gallery_classes = {label: row for row, label in enumerate(self.gallery["classes"])}
+        self.weights_dir = Path(data_dir) / "torch-hub"
+        self.backbone = None
         self.heads = {}
         self.configure_wide_model()
 
@@ -91,22 +75,40 @@ class TransferDemo:
     def sample(self, task, label, variant):
         if task not in self.report["tasks"]:
             raise ValueError("Choose a valid task.")
-        if label not in self.report["tasks"][task]["classes"] or not 0 <= variant < len(self.gallery[label]):
+        variants = self.gallery["indices"].shape[1]
+        if label not in self.report["tasks"][task]["classes"] or not 0 <= variant < variants:
             raise ValueError("Choose a valid sample for this task.")
-        index = self.gallery[label][variant]
-        return torch.from_numpy(self.dataset.data[index]), index
+        row = self.gallery_classes[label]
+        offset = row * variants + variant
+        index = self.gallery["indices"][row, variant].item()
+        pixels = self.gallery["pixels"][offset]
+        config = self.report["configuration"]
+        if (self.gallery["resolution"] == config["input_resolution"]
+                and self.gallery["backbone"] == config["backbone"]):
+            return pixels, index, self.gallery["features"][offset:offset + 1]
+        return pixels, index, self.features(pixels)
 
     def features(self, pixels):
+        if self.backbone is None:
+            try:
+                self.backbone = feature_extractor(self.weights_dir)
+            except (OSError, RuntimeError) as exc:
+                raise TransferSetupError(
+                    "Could not load the ResNet-18 weights for this image. Check your "
+                    "internet connection and data folder permissions, then try again. "
+                    "Bundled photos are available without this download."
+                ) from exc
         image = pixels.permute(2, 0, 1).unsqueeze(0)
         return extract_features(self.backbone, image,
                                 self.report["configuration"]["input_resolution"])
 
     @torch.no_grad()
-    def classify(self, task, pixels, label=None, index=None):
+    def classify(self, task, pixels, label=None, index=None, *, features=None):
         if task not in self.report["tasks"]:
             raise ValueError("Choose a valid task.")
         classes = self.report["tasks"][task]["classes"]
-        features = self.features(pixels)
+        if features is None:
+            features = self.features(pixels)
         predictions = {}
         for name, head in self.load_heads(task).items():
             probabilities = head(features).softmax(dim=1)[0]
@@ -116,19 +118,20 @@ class TransferDemo:
             }
         return {
             "index": index, "label": label, "pixels": pixels.flatten().tolist(),
-            "variants": len(self.gallery[label]) if label is not None else None,
+            "variants": self.gallery["indices"].shape[1] if label is not None else None,
             "predictions": predictions,
         }
 
     def predict(self, task, label, variant):
-        pixels, index = self.sample(task, label, variant)
-        return self.classify(task, pixels, label, index)
+        pixels, index, features = self.sample(task, label, variant)
+        return self.classify(task, pixels, label, index, features=features)
 
     @torch.no_grad()
-    def circuit_archive(self, task, pixels):
+    def circuit_archive(self, task, pixels, *, features=None):
         if task not in self.report["tasks"]:
             raise ValueError("Choose a valid task.")
-        features = self.features(pixels)
+        if features is None:
+            features = self.features(pixels)
         circuits = {}
         heads = self.load_heads(task)
         original = heads["quantum"]

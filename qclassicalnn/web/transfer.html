@@ -34,7 +34,7 @@
         <p id="task-detail"></p>
       </aside>
     </section>
-    <p id="load-status" role="status">Setting up Photo Lab. The first visit downloads CIFAR-10 and ResNet-18 weights. Keep the server running.</p>
+    <p id="load-status" role="status">Loading saved Photo Lab models and sample photos.</p>
     <p id="load-error" role="alert" class="message" hidden></p>
     <div id="content" hidden>
       <section class="result-grid" id="transfer-benchmark" aria-label="Saved test benchmark">
@@ -61,7 +61,7 @@
         </div>
         <div class="protocol" id="upload-photo">
           <h3>Classify your photo</h3>
-          <p id="upload-help">Choose an image up to 8 MB. The models predict one of the classes in the selected task, even when the photo shows something else.</p>
+          <p id="upload-help">Choose an image up to 8 MB. Your first upload may download the pretrained ResNet-18 weights. The models predict one of the classes in the selected task, even when the photo shows something else.</p>
           <div class="sample-controls">
             <input id="upload" type="file" accept="image/*" aria-label="Choose a photo" aria-describedby="upload-help">
             <button id="classify" type="button" class="button secondary" disabled>Classify image</button>
