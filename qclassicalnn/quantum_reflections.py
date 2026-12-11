@@ -1,6 +1,5 @@
 """Amplitude-encoded MNIST classifier with trainable quantum reflections."""
 
-import pennylane as qml
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -54,6 +53,8 @@ class QuantumReflectionClassifier(nn.Module):
 
     @staticmethod
     def circuit(inputs, axes):
+        import pennylane as qml
+
         qml.MottonenStatePreparation(inputs, wires=WIRES)
         for axis in axes:
             qml.adjoint(qml.MottonenStatePreparation)(axis, wires=WIRES)
@@ -62,6 +63,8 @@ class QuantumReflectionClassifier(nn.Module):
         return qml.probs(wires=WIRES)
 
     def export_qasm(self, image):
+        import pennylane as qml
+
         device = qml.device("default.qubit", wires=WIRES)
         circuit = qml.QNode(self.circuit, device)
 

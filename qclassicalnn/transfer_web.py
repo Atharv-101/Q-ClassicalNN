@@ -5,14 +5,9 @@ import json
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
-import pennylane as qml
 import torch
 
 from qclassicalnn.cnn_comparison import checkpoint_hash
-from qclassicalnn.transfer_experiment import (
-    DressedClassifier, WIRES, dressed_circuit, extract_features, feature_extractor,
-)
-from qclassicalnn.wide_transfer import WideQuantumHead
 
 IMAGE_SIDE = 32
 IMAGE_BYTES = IMAGE_SIDE ** 2 * 3
@@ -32,6 +27,29 @@ class TransferDemo:
         self.backbone = None
         self.heads = {}
         self.configure_wide_model()
+        self.gallery_predictions = self.load_gallery_predictions()
+
+    def load_gallery_predictions(self):
+        path = self.results_dir / "demo_predictions.pt"
+        config = self.report["configuration"]
+        if (not path.is_file() or self.gallery["resolution"] != config["input_resolution"]
+                or self.gallery["backbone"] != config["backbone"]):
+            return {}
+        saved = torch.load(path, map_location="cpu", weights_only=True)
+        if saved["gallery_sha256"] != checkpoint_hash(self.results_dir / "demo_gallery.pt"):
+            return {}
+        predictions = {}
+        for task, report in self.report["tasks"].items():
+            hashes = saved["checkpoints"].get(task, {})
+            models = report["models"]
+            checkpoints = {name: self.results_dir / f"{task}-{name}.pt" for name in models}
+            if (saved["classes"].get(task) == report["classes"]
+                    and hashes.keys() == models.keys() and all(
+                file.is_file() and checkpoint_hash(file) == hashes[name]
+                for name, file in checkpoints.items()
+            )):
+                predictions[task] = saved["probabilities"][task]
+        return predictions
 
     def configure_wide_model(self):
         report = self.results_dir / "wide_metrics.json"
@@ -52,6 +70,9 @@ class TransferDemo:
 
     def load_heads(self, task):
         if task not in self.heads:
+            from qclassicalnn.transfer_experiment import DressedClassifier
+            from qclassicalnn.wide_transfer import WideQuantumHead
+
             heads = {}
             resolution = self.report["configuration"]["input_resolution"]
             task_report = self.report["tasks"][task]
@@ -89,6 +110,8 @@ class TransferDemo:
         return pixels, index, self.features(pixels)
 
     def features(self, pixels):
+        from qclassicalnn.transfer_experiment import extract_features, feature_extractor
+
         if self.backbone is None:
             try:
                 self.backbone = feature_extractor(self.weights_dir)
@@ -103,19 +126,21 @@ class TransferDemo:
                                 self.report["configuration"]["input_resolution"])
 
     @torch.no_grad()
-    def classify(self, task, pixels, label=None, index=None, *, features=None):
+    def classify(self, task, pixels, label=None, index=None, *, features=None, probabilities=None):
         if task not in self.report["tasks"]:
             raise ValueError("Choose a valid task.")
         classes = self.report["tasks"][task]["classes"]
-        if features is None:
-            features = self.features(pixels)
-        predictions = {}
-        for name, head in self.load_heads(task).items():
-            probabilities = head(features).softmax(dim=1)[0]
-            predictions[name] = {
-                "label": classes[probabilities.argmax().item()],
-                "probabilities": probabilities.tolist(),
+        if probabilities is None:
+            if features is None:
+                features = self.features(pixels)
+            probabilities = {
+                name: head(features).softmax(dim=1)[0]
+                for name, head in self.load_heads(task).items()
             }
+        predictions = {
+            name: {"label": classes[scores.argmax().item()], "probabilities": scores.tolist()}
+            for name, scores in probabilities.items()
+        }
         return {
             "index": index, "label": label, "pixels": pixels.flatten().tolist(),
             "variants": self.gallery["indices"].shape[1] if label is not None else None,
@@ -124,10 +149,18 @@ class TransferDemo:
 
     def predict(self, task, label, variant):
         pixels, index, features = self.sample(task, label, variant)
-        return self.classify(task, pixels, label, index, features=features)
+        cached = self.gallery_predictions.get(task)
+        probabilities = None
+        if cached is not None:
+            offset = self.gallery_classes[label] * self.gallery["indices"].shape[1] + variant
+            probabilities = {name: scores[offset] for name, scores in cached.items()}
+        return self.classify(task, pixels, label, index, features=features, probabilities=probabilities)
 
     @torch.no_grad()
     def circuit_archive(self, task, pixels, *, features=None):
+        import pennylane as qml
+        from qclassicalnn.transfer_experiment import WIRES, dressed_circuit
+
         if task not in self.report["tasks"]:
             raise ValueError("Choose a valid task.")
         if features is None:

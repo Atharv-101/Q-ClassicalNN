@@ -1,6 +1,5 @@
 """An MNIST classifier whose only trainable parameters are quantum gate angles."""
 
-import pennylane as qml
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -19,6 +18,8 @@ def image_features(images):
 
 class QuantumDigitClassifier(nn.Module):
     def __init__(self):
+        import pennylane as qml
+
         super().__init__()
         self.angles = nn.Parameter(0.3 * torch.randn(N_BLOCKS, N_QUBITS, 2))
         outcomes = torch.arange(2**N_QUBITS) * N_CLASSES // (2**N_QUBITS)
@@ -30,6 +31,8 @@ class QuantumDigitClassifier(nn.Module):
 
     @staticmethod
     def _circuit(inputs, angles):
+        import pennylane as qml
+
         for block in range(N_BLOCKS):
             qml.AngleEmbedding(inputs[..., block, :], wires=WIRES, rotation="Y")
             for wire in WIRES:
@@ -51,6 +54,8 @@ class QuantumDigitClassifier(nn.Module):
         return probabilities.to(self.readout) @ self.readout
 
     def sampled_predictor(self, shots, seed):
+        import pennylane as qml
+
         """Create a seeded sampler for an evaluation pass over multiple batches."""
         device = qml.device("default.qubit", wires=WIRES, seed=seed)
         circuit = qml.QNode(self._circuit, device, interface="torch", diff_method=None)
@@ -65,6 +70,8 @@ class QuantumDigitClassifier(nn.Module):
         return predict
 
     def export_qasm(self, image):
+        import pennylane as qml
+
         """Export one input circuit with measurements on all eight wires."""
         export = qml.to_openqasm(self.circuit, wires=WIRES, precision=9)
         with torch.no_grad():

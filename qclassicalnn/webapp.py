@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -264,6 +265,8 @@ def main():
     parser.add_argument("--hardware-dir", type=Path, default=DEFAULT_HARDWARE)
     parser.add_argument("--comparison-dir", type=Path, default=DEFAULT_COMPARISON)
     args = parser.parse_args()
+    # PennyLane imports Matplotlib. Reuse its font cache on subsequent launches.
+    os.environ.setdefault("MPLCONFIGDIR", str(Path(args.data_dir).resolve() / "matplotlib"))
     torch.set_num_threads(1)
     try:
         dashboard = DigitDashboard(args.results_dir, args.data_dir, args.hardware_dir, args.comparison_dir)

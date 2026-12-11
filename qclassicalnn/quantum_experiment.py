@@ -9,7 +9,6 @@ from importlib.metadata import version
 from pathlib import Path
 
 import torch
-from sklearn.metrics import classification_report, confusion_matrix
 from torch import nn
 from torch.nn import functional as F
 
@@ -82,6 +81,8 @@ def train_model(predict, model, train_loader, epochs, learning_rate, validation_
 
 @torch.no_grad()
 def evaluate(predict, model, test_batches, *, n_classes=N_CLASSES):
+    from sklearn.metrics import classification_report, confusion_matrix
+
     model.eval()
     actual = []
     predicted = []

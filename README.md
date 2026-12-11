@@ -55,7 +55,7 @@ If your Python 3.10 installation is named `python3` or `python`, use that execut
 .venv/bin/python -m qclassicalnn.webapp
 ```
 
-Wait for `Local dashboard: http://127.0.0.1:8765`. Keep the terminal open while you use the app. Press **Ctrl+C** in that terminal to stop it. On a fresh install, the server downloads MNIST before it starts. The **CIFAR-10 photos** page uses a bundled gallery of 120 test images and their precomputed ResNet-18 features. Browsing these photos and exporting their circuits works without downloading CIFAR-10 or ResNet-18. Your first personal photo upload downloads and caches the pretrained ResNet-18 weights if needed. Downloads are cached in `data/`; the saved classifiers are loaded from the repository, so no training is needed.
+Wait for `Local dashboard: http://127.0.0.1:8765`. Keep the terminal open while you use the app. Press **Ctrl+C** in that terminal to stop it. On a fresh install, the server downloads MNIST before it starts. The **CIFAR-10 photos** page uses a bundled gallery of 120 test images and their precomputed ResNet-18 features and saved predictions. The app compares the cached predictions with the saved checkpoint hashes and runs inference again if the checkpoints change. Browsing these photos and exporting their circuits works without downloading CIFAR-10 or ResNet-18. Your first personal photo upload downloads and caches the pretrained ResNet-18 weights if needed. Downloads are cached in `data/`; the saved classifiers are loaded from the repository, so no training is needed.
 
 ## Open the live preview
 
